@@ -45,8 +45,8 @@ public class TGConfigDefaults{
 		loadProperty(properties, TGConfigKeys.SHOW_MATRIX, false);
 		loadProperty(properties, TGConfigKeys.SHOW_PIANO, false);
 		loadProperty(properties, TGConfigKeys.SHOW_MARKERS, false);
-		loadProperty(properties, TGConfigKeys.SHOW_MAIN_TOOLBAR, true);
-		loadProperty(properties, TGConfigKeys.SHOW_EDIT_TOOLBAR, true);
+		loadProperty(properties, TGConfigKeys.SHOW_MAIN_TOOLBAR, false);
+		loadProperty(properties, TGConfigKeys.SHOW_EDIT_TOOLBAR, false);
 		loadProperty(properties, TGConfigKeys.MAIN_TOOLBAR_NAME, "");
 		loadProperty(properties, TGConfigKeys.SHOW_TRACKS, true);
 		loadProperty(properties, TGConfigKeys.LAYOUT_MODE, TGLayout.MODE_VERTICAL);
@@ -56,9 +56,9 @@ public class TGConfigDefaults{
 		loadProperty(properties, TGConfigKeys.EDITOR_MOUSE_MODE, EditorKit.MOUSE_MODE_SELECTION);
 		loadProperty(properties, TGConfigKeys.EDITOR_NATURAL_KEY_MODE, true);
 		loadProperty(properties, TGConfigKeys.FONT_DEFAULT, (DEFAULT_FONT_NAME + ",6,false,false"));
-		loadProperty(properties, TGConfigKeys.FONT_NOTE, (DEFAULT_FONT_NAME + ",7,false,false"));
+		loadProperty(properties, TGConfigKeys.FONT_NOTE, ("DejaVu Sans Condensed,9.0,false,false"));
 		loadProperty(properties, TGConfigKeys.FONT_LYRIC, (DEFAULT_FONT_NAME + ",7,false,false"));
-		loadProperty(properties, TGConfigKeys.FONT_TEXT, (DEFAULT_FONT_NAME + ",8,false,false"));
+		loadProperty(properties, TGConfigKeys.FONT_TEXT, ("DejaVu Sans Condensed,8.0,false,false"));
 		loadProperty(properties, TGConfigKeys.FONT_CHORD, (DEFAULT_FONT_NAME + ",7,false,false"));
 		loadProperty(properties, TGConfigKeys.FONT_CHORD_FRET, (DEFAULT_FONT_NAME + ",5,false,false"));
 		loadProperty(properties, TGConfigKeys.FONT_GRACE, (DEFAULT_FONT_NAME + ",6,false,false"));
@@ -78,7 +78,7 @@ public class TGConfigDefaults{
 		loadProperty(properties, TGConfigKeys.COLOR_LINE_INVALID, "205,0,0");
 		loadProperty(properties, TGConfigKeys.COLOR_SCORE_NOTE, "64,64,64");
 		loadProperty(properties, TGConfigKeys.COLOR_TAB_NOTE, "64,64,64");
-		loadProperty(properties, TGConfigKeys.COLOR_PLAY_NOTE, "255,0,0");
+		loadProperty(properties, TGConfigKeys.COLOR_PLAY_NOTE, "0,255,0");
 		loadProperty(properties, TGConfigKeys.COLOR_SELECTION, "116,152,208");
 		loadProperty(properties, TGConfigKeys.COLOR_CARET_CURRENT_VOICE, "5,5,5");
 		loadProperty(properties, TGConfigKeys.COLOR_CARET_OTHER_VOICE, "200,10,10");
@@ -97,11 +97,9 @@ public class TGConfigDefaults{
 		loadProperty(properties, TGConfigKeys.FRETBOARD_COLOR_STRING, "227,217,217");
 		loadProperty(properties, TGConfigKeys.FRETBOARD_COLOR_FRET_POINT, "192,192,192");
 		loadProperty(properties, TGConfigKeys.FRETBOARD_COLOR_NOTE, "42,85,128");
-		loadProperty(properties, TGConfigKeys.FRETBOARD_COLOR_PREVIEW_NOTE, "60,60,60");
 		loadProperty(properties, TGConfigKeys.FRETBOARD_COLOR_SCALE, "128,32,32");
 		loadProperty(properties, TGConfigKeys.FRETBOARD_COLOR_TONIC, "0,0,0");
 		loadProperty(properties, TGConfigKeys.FRETBOARD_DIRECTION, TGFretBoardConfig.DIRECTION_RIGHT);
-		loadProperty(properties, TGConfigKeys.FRETBOARD_PREVIEW_NOTES, false);
 		loadProperty(properties, TGConfigKeys.PIANO_COLOR_KEY_NATURAL, "255,255,255");
 		loadProperty(properties, TGConfigKeys.PIANO_COLOR_KEY_NOT_NATURAL, "0,0,0");
 		loadProperty(properties, TGConfigKeys.PIANO_COLOR_NOTE, "42,85,128");

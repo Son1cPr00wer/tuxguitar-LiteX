@@ -1,24 +1,27 @@
 package app.tuxguitar.io.tef3.base;
 
 public class TEPosition {
-	private int measure;
+    private int measure;
 
-	private int positionInMeasure;
+    private int positionInMeasure;
 
-	private int string;
+    private int string;
 
-	private int trackIndex;
+    private int trackIndex;
 
-	public TEPosition(int measure, int positionInMeasure, int string, int trackIndex) {
-		this.measure = measure;
-		this.positionInMeasure = positionInMeasure; // resolution = 1 whole / 256
-		this.string = string;
-		this.trackIndex = trackIndex;
-	}
+    public TEPosition(int measure, int positionInMeasure, int string, int trackIndex) {
+        this.measure = measure;
+        this.positionInMeasure = positionInMeasure;
+        this.string = string;
+        this.trackIndex = trackIndex;
+    }
 
-	public static TEPosition createPositionFromLocation(TESong song, int location) {
-		// Constants
+    public static TEPosition createPositionFromLocation(TESong song, int location) {
+        // Constants
+		int maxPositionsInFourFour = 16;
 		int valuePerString = 8;
+		int valuePerPositionPerString = 32;
+		int valuePerPosition = valuePerPositionPerString * song.getTotalStringCount();
 		int totalMeasures = song.getMeasures().size();
 
 		// Runtime variables
@@ -29,66 +32,72 @@ public class TEPosition {
 		for (int i = 0; i < totalMeasures; i++) {
 			TEMeasure currentMeasure = song.getMeasures().get(i);
 			TETimeSignature measureTimeSignature = currentMeasure.getTimeSignature();
-			int locationOfMeasureEnd = 64 * song.getTotalStringCount() * valuePerString
-					* measureTimeSignature.getNumerator() / measureTimeSignature.getDenominator();
+			float timeSignatureRatio = (float)measureTimeSignature.getNumerator() / measureTimeSignature.getDenominator();
+			int maxPositionsInMeasure = (int)(maxPositionsInFourFour * timeSignatureRatio);
+			int valueForWholeMeasure = valuePerPosition * maxPositionsInMeasure;
 
-			// A component exactly at the measure boundary belongs to the
-			// following measure at position zero, not to the previous measure
-			// at its (out-of-range) end position.
-			if (location < locationOfMeasureEnd) {
-				positionOfComponentInMeasure = location / song.getTotalStringCount() / valuePerString;
-				stringOfComponentInMeasure = (location / valuePerString) % song.getTotalStringCount();
+			if ((location - valueForWholeMeasure) <= 0)
+			{
+				positionOfComponentInMeasure = location / valuePerPosition;
+				location %= valuePerPosition;
+
+				stringOfComponentInMeasure = location / valuePerString;
+
 				break;
 			}
-			location -= locationOfMeasureEnd;
-			measureOfComponent += 1;
-		}
-
-		int trackIndex = 0;
-
-		for (int i = 0; i < song.getTracks().size(); i++) {
-			TETrack track = song.getTracks().get(i);
-
-			if ((stringOfComponentInMeasure - track.getStringCount()) < 0) {
-				trackIndex = i;
-				break;
+			else
+			{
+				location -= valueForWholeMeasure;
+				measureOfComponent += 1;
 			}
-
-			stringOfComponentInMeasure -= track.getStringCount();
 		}
 
-		return new TEPosition(measureOfComponent, positionOfComponentInMeasure, stringOfComponentInMeasure, trackIndex);
-	}
+        int trackIndex = 0;
 
-	public int getMeasure() {
-		return this.measure;
-	}
+        for (int i = 0; i < song.getTracks().size(); i++) {
+            TETrack track = song.getTracks().get(i);
 
-	public int getPositionInMeasure() {
-		return this.positionInMeasure;
-	}
+            if ((stringOfComponentInMeasure - track.getStringCount()) < 0)
+            {
+                trackIndex = i;
+                break;
+            }
 
-	public int getString() {
-		return this.string;
-	}
+            stringOfComponentInMeasure -= track.getStringCount();
+        }
 
-	public int getTrackIndex() {
-		return this.trackIndex;
-	}
+        return new TEPosition(measureOfComponent, positionOfComponentInMeasure, stringOfComponentInMeasure, trackIndex);
+    }
 
-	public String toString() {
-		StringBuilder stringBuilder = new StringBuilder();
+    public int getMeasure() {
+        return this.measure;
+    }
 
-		String measureStr = "Measure: " + Integer.toString(this.measure) + "\n";
-		String positionStr = "Pos in Measure: " + Integer.toString(this.positionInMeasure) + "\n";
-		String stringStr = "String: " + Integer.toString(this.string) + "\n";
-		String trackStr = "Track: " + Integer.toString(this.trackIndex) + "\n";
+    public int getPositionInMeasure() {
+        return this.positionInMeasure;
+    }
 
-		stringBuilder.append(measureStr);
-		stringBuilder.append(positionStr);
-		stringBuilder.append(stringStr);
-		stringBuilder.append(trackStr);
+    public int getString() {
+        return this.string;
+    }
 
-		return stringBuilder.toString();
-	}
+    public int getTrackIndex() {
+        return this.trackIndex;
+    }
+
+    public String toString() {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        String measureStr = "Measure: " + Integer.toString(this.measure) + "\n";
+        String positionStr = "Pos in Measure: " + Integer.toString(this.positionInMeasure) + "\n";
+        String stringStr = "String: " + Integer.toString(this.string) + "\n";
+        String trackStr = "Track: " + Integer.toString(this.trackIndex) + "\n";
+
+        stringBuilder.append(measureStr);
+        stringBuilder.append(positionStr);
+        stringBuilder.append(stringStr);
+        stringBuilder.append(trackStr);
+
+        return stringBuilder.toString();
+    }
 }

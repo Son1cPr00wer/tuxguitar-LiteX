@@ -1,7 +1,11 @@
 package app.tuxguitar.app.view.toolbar.main;
-/** 
+/**
  * Tempo indicator
  * defined as a section, not a toolBar item, because it hosts a consistent set of several controls (icon + label)
+ *
+ * The icon and the label are placed in a dedicated panel, so that the tempo indicator is
+ * handled as a single unit by the toolBar flow layout: it is wrapped onto a new line as a
+ * whole, its parts are never split between two lines.
  */
 
 import app.tuxguitar.app.TuxGuitar;
@@ -21,6 +25,7 @@ import app.tuxguitar.ui.event.UIDisposeEvent;
 import app.tuxguitar.ui.event.UIDisposeListener;
 import app.tuxguitar.ui.event.UIMouseDownListener;
 import app.tuxguitar.ui.event.UIMouseEvent;
+import app.tuxguitar.ui.layout.UITableLayout;
 import app.tuxguitar.ui.widget.UIImageView;
 import app.tuxguitar.ui.widget.UILabel;
 import app.tuxguitar.ui.widget.UIPanel;
@@ -28,6 +33,7 @@ import app.tuxguitar.util.TGContext;
 
 public class TGMainToolBarSectionTempo extends TGMainToolBarSection implements TGEventListener {
 
+	private UIPanel tempoPanel;
 	private UIImageView tempoImage;
 	private UILabel tempoLabel;
 	private TGSyncProcessLocked redrawProcess;
@@ -42,9 +48,20 @@ public class TGMainToolBarSectionTempo extends TGMainToolBarSection implements T
 		UIFactory uiFactory = TGApplication.getInstance(this.getContext()).getFactory();
 
 		this.parentPanel = parentPanel;
-		this.tempoImage = uiFactory.createImageView(parentPanel);
-		this.controls.add(this.tempoImage);
-		this.tempoLabel = uiFactory.createLabel(parentPanel);
+
+		// all the tempo controls belong to this dedicated panel: the toolBar flow layout
+		// only sees one control, and wraps it as a whole
+		this.tempoPanel = uiFactory.createPanel(parentPanel, false);
+		UITableLayout tempoPanelLayout = new UITableLayout(0f);
+		tempoPanelLayout.set(UITableLayout.IGNORE_INVISIBLE, true);
+		this.tempoPanel.setLayout(tempoPanelLayout);
+		this.controls.add(this.tempoPanel);
+
+		this.tempoImage = uiFactory.createImageView(this.tempoPanel);
+		tempoPanelLayout.set(this.tempoImage, 1, 1, UITableLayout.ALIGN_LEFT, UITableLayout.ALIGN_CENTER, false, true);
+
+		this.tempoLabel = uiFactory.createLabel(this.tempoPanel);
+		tempoPanelLayout.set(this.tempoLabel, 1, 2, UITableLayout.ALIGN_LEFT, UITableLayout.ALIGN_CENTER, false, true);
 		this.tempoLabel.addMouseDownListener(new UIMouseDownListener() {
 			@Override
 			public void onMouseDown(UIMouseEvent event) {
@@ -58,11 +75,19 @@ public class TGMainToolBarSectionTempo extends TGMainToolBarSection implements T
 				TuxGuitar.getInstance().getEditorManager().removeRedrawListener(TGMainToolBarSectionTempo.this);
 			}
 		});
-		this.controls.add(this.tempoLabel);
 
 		this.loadIcons();
 		this.createSyncProcesses();
 		this.appendListeners();
+	}
+
+	/**
+	 * The tempo panel has to be laid out whenever the icon or the text size changes, so
+	 * that the toolBar takes the new width into account.
+	 */
+	private void layoutTempo() {
+		this.tempoPanel.layout();
+		this.parentPanel.layout();
 	}
 
 	private void createSyncProcesses() {
@@ -130,6 +155,7 @@ public class TGMainToolBarSectionTempo extends TGMainToolBarSection implements T
 			this.currentTempoBase = tempo.getBase();
 			this.currentTempoDotted = tempo.isDotted();
 			this.updateTempoIcon();
+			this.layoutTempo();
 		}
 		int tempoValue = tempo.getRawValue() * tempoPercent / 100;
 		if (tempoValue != this.currentTempoValue) {
@@ -141,7 +167,7 @@ public class TGMainToolBarSectionTempo extends TGMainToolBarSection implements T
 	private void updateTempoLabel(String newTempoString) {
 		this.tempoLabel.setText(newTempoString);
 		if (newTempoString.length() > this.tempoStringLength) {
-			parentPanel.layout();
+			this.layoutTempo();
 		}
 		this.tempoStringLength = newTempoString.length();
 	}

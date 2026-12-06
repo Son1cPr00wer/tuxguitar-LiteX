@@ -2,17 +2,22 @@ package app.tuxguitar.app.view.toolbar.main;
 
 /**
  * Main toolbar
- * 
+ *
  * content is fully defined by configuration. Main toolBar is made of 3 different areas:
  * left, center, right
- * 
+ *
  * Content of each area is defined by configuration. One configuration is a list of Strings
  * Each String refers to a specific TGMainToolBarItem instance
- * 
+ *
  * The content of the toolBar is built programmatically. Each area contains 0 to n instances
  * of TGMainToolBarSection.
  * There are different classes inheriting TGMainToolBarSection, because not all items can fit
  * in the same UI object.
+ *
+ * Each tool item is created inside its own toolBar, and all of them are arranged by a
+ * TGMainToolBarFlowLayout: when the window is made narrower, the items which don't fit
+ * anymore are wrapped onto a new line, one by one, the same way the application main menu
+ * (File/Edit/View/...) behaves.
  */
 
 import java.util.ArrayList;
@@ -35,6 +40,7 @@ import app.tuxguitar.util.singleton.TGSingletonUtil;
 public class TGMainToolBar extends TGToolBarModel {
 
 	private UIPanel panel;
+	private TGMainToolBarFlowLayout toolBarLayout;
 	public static final Integer LEFT_AREA = 0;
 	public static final Integer CENTER_AREA = 1;
 	public static final Integer RIGHT_AREA = 2;
@@ -56,6 +62,8 @@ public class TGMainToolBar extends TGToolBarModel {
 		UIFactory uiFactory = TGApplication.getInstance(this.getContext()).getFactory();
 		this.panel = uiFactory.createPanel(parentWindow, false);
 		this.panel.setVisible(visible);
+		this.toolBarLayout = new TGMainToolBarFlowLayout();
+		this.panel.setLayout(this.toolBarLayout);
 		this.layout();
 	}
 
@@ -64,56 +72,41 @@ public class TGMainToolBar extends TGToolBarModel {
 		for (UIControl control: this.panel.getChildren()) {
 			control.dispose();
 		}
-		
+
 		UIWindow parentWindow = (UIWindow)this.panel.getParent();
 		UIFactory uiFactory = TGApplication.getInstance(this.getContext()).getFactory();
-		UITableLayout mainToolBarLayout = new UITableLayout();
-		this.panel.setLayout(mainToolBarLayout);
-		List<UIControl> controls = new ArrayList<UIControl>();
+		TGMainToolBarFlowLayout mainToolBarLayout = this.toolBarLayout;
+		if (mainToolBarLayout == null) {
+			mainToolBarLayout = new TGMainToolBarFlowLayout();
+			this.toolBarLayout = mainToolBarLayout;
+			this.panel.setLayout(mainToolBarLayout);
+		}
+		mainToolBarLayout.clearControls();
 		mainToolBarLayout.set(UITableLayout.MARGIN, 0f);
-		int col = 1;
 		TGMainToolBarConfigMap configMap = new TGMainToolBarConfigMap();
-		
+
 		for (int area : new int[] { LEFT_AREA, CENTER_AREA, RIGHT_AREA }) {
-			TGMainToolBarSection section = null;
-			TGMainToolBarItemConfig lastAddedItemConfig = null;
-			controls.clear();
+			List<UIControl> areaControls = new ArrayList<UIControl>();
 
 			for (String toolBarItemName : this.config.getAreaContent(area)) {
 				TGMainToolBarItemConfig toolBarItemConfig = configMap.getToolBarItemConfig(toolBarItemName);
 				if (toolBarItemConfig == null) {
 					System.out.printf("toolBarItem name not found (ignored): " + toolBarItemName + "\n");
+					continue;
 				}
-				else {
-					int sectionType = toolBarItemConfig.getSectionType();
-					// need to create a new section?
-					if ((lastAddedItemConfig == null) || (sectionType != lastAddedItemConfig.getSectionType())) {
-						// if a section was already in creation, add its controls to list, and
-						// initialize the section
-						if (section != null) {
-							controls.addAll(section.getControls());
-							this.createSection(mainToolBarLayout, section);
-						}
-						if (sectionType == TGMainToolBarSection.TYPE_GENERIC) {
-							section = new TGMainToolBarSectionGeneric(getContext(), this.panel, parentWindow);
-						} else if (sectionType == TGMainToolBarSection.TYPE_TOOLITEMS) {
-							UIToolBar toolBar = uiFactory.createHorizontalToolBar(this.panel);
-							section = new TGMainToolBarSectionToolItems(getContext(), toolBar);
-						} else if (toolBarItemConfig.getType() == TGMainToolBarItem.TEMPO_INDICATOR) {
-							section = new TGMainToolBarSectionTempo(getContext(), this.panel);
-						}
-					}
-					section.addToolBarItem(toolBarItemConfig);
-					lastAddedItemConfig = toolBarItemConfig;
+
+				// one section (=> one UI control) per tool item, so that each item can be
+				// wrapped onto a new line independently from the others
+				TGMainToolBarSection section = this.createSection(uiFactory, parentWindow, toolBarItemConfig);
+				if (section == null) {
+					continue;
 				}
-			}
-			if (section != null) {
-				// if nothing in area
-				controls.addAll(section.getControls());
+				section.addToolBarItem(toolBarItemConfig);
 				this.createSection(mainToolBarLayout, section);
-				this.layoutControls(mainToolBarLayout, area, col, controls);
-				col += controls.size();
+				areaControls.addAll(section.getControls());
 			}
+
+			this.layoutControls(mainToolBarLayout, area, areaControls);
 		}
 		this.panel.layout();
 	}
@@ -126,6 +119,23 @@ public class TGMainToolBar extends TGToolBarModel {
 		this.config = config;
 	}
 
+	private TGMainToolBarSection createSection(UIFactory uiFactory, UIWindow parentWindow, TGMainToolBarItemConfig toolBarItemConfig) {
+		int sectionType = toolBarItemConfig.getSectionType();
+		if (sectionType == TGMainToolBarSection.TYPE_GENERIC) {
+			return new TGMainToolBarSectionGeneric(getContext(), this.panel, parentWindow);
+		}
+		if (sectionType == TGMainToolBarSection.TYPE_TOOLITEMS) {
+			// a dedicated toolBar for each item: the flow layout can then wrap every single
+			// item, since a SWT toolBar always reports a single line height on Windows
+			UIToolBar toolBar = uiFactory.createHorizontalToolBar(this.panel);
+			return new TGMainToolBarSectionToolItems(getContext(), toolBar);
+		}
+		if (toolBarItemConfig.getType() == TGMainToolBarItem.TEMPO_INDICATOR) {
+			return new TGMainToolBarSectionTempo(getContext(), this.panel);
+		}
+		return null;
+	}
+
 	private void createSection(UITableLayout layout, TGMainToolBarSection section) {
 		section.loadIcons();
 		section.loadProperties();
@@ -133,25 +143,12 @@ public class TGMainToolBar extends TGToolBarModel {
 		this.addSection(section);
 	}
 
-	private void layoutControls(UITableLayout mainToolBarLayout, int area, int col, List<UIControl> controls) {
-		for (int i = 0; i < controls.size(); i++) {
-			UIControl control = controls.get(i);
-			boolean isFirst = (i == 0);
-			boolean isLast = (i == (controls.size() - 1));
-			int alignX = UITableLayout.ALIGN_LEFT;
-			boolean fillX = ((isFirst && (area != LEFT_AREA)) || (isLast && (area != RIGHT_AREA)));
-			if (area == CENTER_AREA) {
-				if (isFirst && !isLast) {
-					alignX = UITableLayout.ALIGN_RIGHT;
-				} else if (isFirst && isLast) {
-					alignX = UITableLayout.ALIGN_CENTER;
-				}
-			} else if (area == RIGHT_AREA) {
-				alignX = UITableLayout.ALIGN_RIGHT;
-			}
-			mainToolBarLayout.set(control, 1, col, alignX, UITableLayout.ALIGN_CENTER, fillX, true);
-			col++;
-		}
+	/**
+	 * The controls are simply added to the flow layout: the layout itself decides where
+	 * each of them is placed, and wraps them (onto a new line) when they don't fit.
+	 */
+	private void layoutControls(TGMainToolBarFlowLayout mainToolBarLayout, int area, List<UIControl> controls) {
+		mainToolBarLayout.addControls(area, controls);
 	}
 
 	public UIPanel getControl() {

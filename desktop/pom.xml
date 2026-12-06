@@ -5,7 +5,7 @@
 	<groupId>app.tuxguitar</groupId>
 	<artifactId>tuxguitar-pom</artifactId>
 	<packaging>pom</packaging>
-	<version>9.99-SNAPSHOT</version>
+	<version>0.02d-SNAPSHOT</version>
 	<name>${project.artifactId}</name>
 
 	<dependencyManagement>
@@ -66,12 +66,6 @@
 			</dependency>
 			<dependency>
 				<groupId>${project.groupId}</groupId>
-				<artifactId>tuxguitar-browser-ftp</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>${project.groupId}</groupId>
 				<artifactId>tuxguitar-compat</artifactId>
 				<version>${project.version}</version>
 				<type>jar</type>
@@ -85,18 +79,6 @@
 			<dependency>
 				<groupId>${project.groupId}</groupId>
 				<artifactId>tuxguitar-CoreAudio</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>${project.groupId}</groupId>
-				<artifactId>tuxguitar-debug-helper</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>${project.groupId}</groupId>
-				<artifactId>tuxguitar-fluidsynth</artifactId>
 				<version>${project.version}</version>
 				<type>jar</type>
 			</dependency>
@@ -127,18 +109,6 @@
 			<dependency>
 				<groupId>${project.groupId}</groupId>
 				<artifactId>tuxguitar-image-swt</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>${project.groupId}</groupId>
-				<artifactId>tuxguitar-jack</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>${project.groupId}</groupId>
-				<artifactId>tuxguitar-jack-ui</artifactId>
 				<version>${project.version}</version>
 				<type>jar</type>
 			</dependency>
@@ -216,12 +186,6 @@
 			</dependency>
 			<dependency>
 				<groupId>${project.groupId}</groupId>
-				<artifactId>tuxguitar-tray-swt</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>${project.groupId}</groupId>
 				<artifactId>tuxguitar-tuner</artifactId>
 				<version>${project.version}</version>
 				<type>jar</type>
@@ -259,12 +223,6 @@
 			<dependency>
 				<groupId>${project.groupId}</groupId>
 				<artifactId>tuxguitar-synth</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-			</dependency>
-			<dependency>
-				<groupId>${project.groupId}</groupId>
-				<artifactId>tuxguitar-synth-gervill</artifactId>
 				<version>${project.version}</version>
 				<type>jar</type>
 			</dependency>
@@ -314,13 +272,6 @@
 			</dependency>
 			<!-- /SWT Platforms -->
 
-			<!-- gervill -->
-			<dependency>
-				<groupId>media.sound</groupId>
-				<artifactId>gervill</artifactId>
-				<version>1.0</version>
-			</dependency>
-			<!-- /gervill -->
 
 			<!-- iText -->
 			<dependency>

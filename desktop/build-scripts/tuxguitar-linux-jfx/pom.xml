@@ -4,7 +4,7 @@
 	<parent>
 		<artifactId>tuxguitar-pom</artifactId>
 		<groupId>app.tuxguitar</groupId>
-		<version>9.99-SNAPSHOT</version>
+		<version>0.02d-SNAPSHOT</version>
 		<relativePath>../../</relativePath>
 	</parent>
 
@@ -19,7 +19,6 @@
 	</properties>
 
 	<modules>
-		<module>../../gervill</module>
 		<module>../../TuxGuitar</module>
 		<module>../../TuxGuitar-ui-toolkit</module>
 		<module>../../TuxGuitar-ui-toolkit-jfx</module>
@@ -27,7 +26,6 @@
 		<module>../../../common/TuxGuitar-editor-utils</module>
 		<module>../../../common/TuxGuitar-gm-utils</module>
 		<module>../../../common/TuxGuitar-ascii</module>
-		<module>../../TuxGuitar-browser-ftp</module>
 		<module>../../../common/TuxGuitar-compat</module>
 		<module>../../TuxGuitar-converter</module>
 		<module>../../TuxGuitar-gm-settings</module>
@@ -48,9 +46,7 @@
 		<module>../../TuxGuitar-tuner</module>
 		<module>../../TuxGuitar-svg</module>
 		<module>../../TuxGuitar-synth</module>
-		<module>../../TuxGuitar-synth-gervill</module>
 		<module>../../TuxGuitar-synth-export</module>
-		<module>../../TuxGuitar-debug-helper</module>
 	</modules>
 
 	<build>
@@ -70,12 +66,6 @@
 						<configuration>
 							<artifactItems>
 								<!-- LIBRARIES -->
-								<artifactItem>
-									<groupId>media.sound</groupId>
-									<artifactId>gervill</artifactId>
-									<destFileName>gervill.jar</destFileName>
-									<outputDirectory>${project.build.directory}/${project.finalName}/lib</outputDirectory>
-								</artifactItem>
 								<artifactItem>
 									<groupId>${project.groupId}</groupId>
 									<artifactId>tuxguitar</artifactId>
@@ -197,12 +187,6 @@
 								</artifactItem>
 								<artifactItem>
 									<groupId>${project.groupId}</groupId>
-									<artifactId>tuxguitar-browser-ftp</artifactId>
-									<destFileName>tuxguitar-browser-ftp.jar</destFileName>
-									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
-								</artifactItem>
-								<artifactItem>
-									<groupId>${project.groupId}</groupId>
 									<artifactId>tuxguitar-compat</artifactId>
 									<destFileName>tuxguitar-compat.jar</destFileName>
 									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
@@ -317,20 +301,8 @@
 								</artifactItem>
 								<artifactItem>
 									<groupId>${project.groupId}</groupId>
-									<artifactId>tuxguitar-synth-gervill</artifactId>
-									<destFileName>tuxguitar-synth-gervill.jar</destFileName>
-									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
-								</artifactItem>
-								<artifactItem>
-									<groupId>${project.groupId}</groupId>
 									<artifactId>tuxguitar-synth-export</artifactId>
 									<destFileName>tuxguitar-synth-export.jar</destFileName>
-									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
-								</artifactItem>
-								<artifactItem>
-									<groupId>${project.groupId}</groupId>
-									<artifactId>tuxguitar-debug-helper</artifactId>
-									<destFileName>tuxguitar-debug-helper.jar</destFileName>
 									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
 								</artifactItem>
 								<!-- /PLUGINS -->
@@ -397,8 +369,6 @@
 			</activation>
 			<modules>
 				<module>../native-modules/tuxguitar-alsa-linux</module>
-				<module>../native-modules/tuxguitar-jack-linux</module>
-				<module>../native-modules/tuxguitar-fluidsynth-linux</module>
 				<module>../native-modules/tuxguitar-synth-lv2-linux</module>
 			</modules>
 
@@ -417,12 +387,6 @@
 										<!-- PLUGIN FILES -->
 										<copy todir="${project.build.directory}/${project.finalName}/">
 											<fileset dir="../native-modules/tuxguitar-alsa-linux/target/build" />
-										</copy>
-										<copy todir="${project.build.directory}/${project.finalName}/">
-											<fileset dir="../native-modules/tuxguitar-jack-linux/target/build" />
-										</copy>
-										<copy todir="${project.build.directory}/${project.finalName}/">
-											<fileset dir="../native-modules/tuxguitar-fluidsynth-linux/target/build" />
 										</copy>
 										<copy todir="${project.build.directory}/${project.finalName}/">
 											<fileset dir="../native-modules/tuxguitar-synth-lv2-linux/target/build" />

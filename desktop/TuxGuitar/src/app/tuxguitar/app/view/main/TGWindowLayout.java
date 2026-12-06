@@ -31,6 +31,13 @@ public class TGWindowLayout extends UITableLayout {
 		if( resetTableHeight ) {
 			this.set(this.bottomContainer, MAXIMUM_PACKED_HEIGHT, null);
 		}
+		// The main toolBar wraps its items on several lines depending on the available
+		// width. The table layout below only reads the (cached) packed size of its
+		// children, so the toolBar packed size has to be recomputed here first, with the
+		// width currently available, otherwise the wrapped lines would be clipped.
+		if( this.top != null && !this.top.isDisposed() ) {
+			this.top.computePackedSize(null, null);
+		}
 		return super.computePackedSize(container);
 	}
 
