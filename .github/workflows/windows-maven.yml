@@ -1,5 +1,6 @@
 # Build TuxGuitar LiteX for Windows (SWT, x86_64).
-# The Windows bundle is cross-compiled on Ubuntu with MinGW-w64, as described in INSTALL.md.
+# The bundle is cross-compiled on Ubuntu with MinGW-w64, as described in INSTALL.md.
+# Pushing a tag v* also publishes a GitHub Release with the cleaned portable archive.
 
 name: Windows Build (SWT x86_64)
 
@@ -11,9 +12,13 @@ on:
     branches: [ "master" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
   SWT_VERSION: "4.37"
   SWT_DROP: "R-4.37-202509050730"
+  BUILD_DIR: desktop/build-scripts/tuxguitar-windows-swt-x86_64
 
 jobs:
   build-windows:
@@ -44,16 +49,74 @@ jobs:
 
       - name: Build with Maven
         run: |
-          cd desktop/build-scripts/tuxguitar-windows-swt-x86_64
+          cd "${BUILD_DIR}"
           mvn -B -e clean verify -P native-modules -P -platform-linux -P platform-windows
+
+      - name: Clean the release from unnecessary files
+        run: |
+          bundle="$(echo ${BUILD_DIR}/target/tuxguitar-*-windows-swt-x86_64)"
+          test -f "${bundle}/doc/LICENSE"
+
+          # Documentation for developers is not part of an end-user release.
+          # LICENSE is kept at the bundle root: LGPL requires it to ship with the binaries.
+          mv "${bundle}/doc/LICENSE" "${bundle}/LICENSE"
+          rm -rf "${bundle}/doc"
+
+          # Icon is embedded into tuxguitar.exe by launch4j at build time.
+          rm -f "${bundle}/dist/tuxguitar.ico"
+
+          # Drop empty leftovers of unresolved symbolic links (built on Windows).
+          find "${bundle}/dist" -name '*.dist' -type f -empty -delete
+          if [ -d "${bundle}/share/demo-songs" ]; then
+            find "${bundle}/share/demo-songs" -type f -empty -delete
+            rmdir "${bundle}/share/demo-songs" 2>/dev/null || true
+          fi
+
+          echo "BUNDLE_NAME=$(basename "${bundle}")" >> "$GITHUB_ENV"
 
       - name: Package portable archive
         run: |
-          cd desktop/build-scripts/tuxguitar-windows-swt-x86_64/target
-          zip -qr "${GITHUB_WORKSPACE}/tuxguitar-windows-swt-x86_64.zip" tuxguitar-*-windows-swt-x86_64
+          mv "${BUILD_DIR}/target/${BUNDLE_NAME}" "/tmp/${BUNDLE_NAME}"
+          ( cd /tmp && zip -qr "${GITHUB_WORKSPACE}/${BUNDLE_NAME}.zip" "${BUNDLE_NAME}" )
+          ls -lh "${GITHUB_WORKSPACE}/${BUNDLE_NAME}.zip"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: tuxguitar-LiteX-windows-swt-x86_64
-          path: tuxguitar-windows-swt-x86_64.zip
+          name: ${{ env.BUNDLE_NAME }}
+          path: ${{ env.BUNDLE_NAME }}.zip
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > /tmp/release-notes.md <<'EOF'
+          ## TuxGuitar LiteX 0.0.2d
+
+          **Установлено по умолчанию**
+          - Шрифт нот (`font.note`): DejaVu Sans Condensed, 9.0
+          - Шрифт текста (`font.text`): DejaVu Sans Condensed, 8.0
+          - Цвет проигрываемой ноты (`color.play.note`): `#00FF00`
+          - Цвет выделения (`color.selection`): `#7498D0`
+          - Скин Breeze (остальные скины вырезаны из сборки)
+          - Скрыто отображение панели инструментов редактирования и основного тулбара
+
+          **Интерфейс**
+          - Изменён порядок и наполнение основного тулбара
+          - Реализован перенос элементов основного тулбара при уменьшении окна
+
+          **Удалено**
+          - Все скины, кроме Breeze
+          - Плагины: System tray (tray-swt), FTP для Collection Browser, Debug helper,
+            FluidSynth output, Jack Audio Connection Kit output,
+            TuxGuitar Synthesizer — Gervill extension
+
+          Сборка: Windows x86_64, SWT, portable (без установщика).
+          Распакуйте архив и запустите `tuxguitar.exe` (нужна Java 17+ в `PATH`
+          или в подпапке `jre`).
+          EOF
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "TuxGuitar LiteX ${GITHUB_REF_NAME#v}" \
+            --notes-file /tmp/release-notes.md \
+            "${BUNDLE_NAME}.zip"
