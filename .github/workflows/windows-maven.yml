@@ -1,6 +1,8 @@
 # Build TuxGuitar LiteX for Windows (SWT, x86_64).
 # The bundle is cross-compiled on Ubuntu with MinGW-w64, as described in INSTALL.md.
 # Pushing a tag v* also publishes a GitHub Release with the cleaned portable archive.
+#
+# Artifact name: tuxguitar-LiteX-0.0.2d-windows-x86_64.zip
 
 name: Windows Build (SWT x86_64)
 
@@ -19,12 +21,51 @@ env:
   SWT_VERSION: "4.37"
   SWT_DROP: "R-4.37-202509050730"
   BUILD_DIR: desktop/build-scripts/tuxguitar-windows-swt-x86_64
+  POM_VERSION: "0.02d-SNAPSHOT"
+  RELEASE_VERSION: "0.0.2d"
 
 jobs:
   build-windows:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
+      - name: Resolve symbolic link stubs
+        run: |
+          # On a Windows checkout (core.symlinks=false) the repository links become
+          # plain files holding the target path. Replacing them with the real content
+          # keeps the bundle identical to a Linux checkout. On Linux the links are
+          # resolved by git itself and this step does nothing.
+          links="android/TuxGuitar-android/assets/demo-songs
+          android/TuxGuitar-android-resources/resources/lang
+          android/TuxGuitar-android-resources/resources/templates
+          android/TuxGuitar-android-resources/resources/tunings
+          common/resources/demo-songs/tuxguitar.tg
+          desktop/TuxGuitar/dist/about_authors.dist
+          desktop/TuxGuitar/dist/about_license.dist
+          docs/AUTHORS
+          docs/CHANGES
+          docs/INSTALL.md
+          docs/README.md
+          docs/SECURITY.md
+          website/files/devel/desktop/help"
+          for link in $links; do
+            [ -f "$link" ] || continue
+            [ -L "$link" ] && continue
+            target="$(cat "$link")"
+            [ -e "$(dirname "$link")/$target" ] || continue
+            rm -f "$link"
+            cp -rL "$(dirname "$link")/$target" "$link"
+            echo "resolved $link"
+          done
+
+      - name: Check the release version
+        run: |
+          pom="$(sed -n '0,/<\/parent>/p' desktop/pom.xml | grep -m1 -o '<version>[^<]*' | cut -d'>' -f2)"
+          if [ "$pom" != "${POM_VERSION}" ]; then
+            echo "::warning::desktop/pom.xml says $pom, workflow expects ${POM_VERSION}"
+          fi
+          echo "Release version: ${RELEASE_VERSION}"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -72,18 +113,21 @@ jobs:
             rmdir "${bundle}/share/demo-songs" 2>/dev/null || true
           fi
 
-          echo "BUNDLE_NAME=$(basename "${bundle}")" >> "$GITHUB_ENV"
+          # The bundle is published under the release name, not the maven one.
+          archive="tuxguitar-LiteX-${RELEASE_VERSION}-windows-x86_64"
+          mv "${bundle}" "${BUILD_DIR}/target/${archive}"
+          echo "ARCHIVE_NAME=${archive}" >> "$GITHUB_ENV"
 
       - name: Package portable archive
         run: |
-          mv "${BUILD_DIR}/target/${BUNDLE_NAME}" "/tmp/${BUNDLE_NAME}"
-          ( cd /tmp && zip -qr "${GITHUB_WORKSPACE}/${BUNDLE_NAME}.zip" "${BUNDLE_NAME}" )
-          ls -lh "${GITHUB_WORKSPACE}/${BUNDLE_NAME}.zip"
+          mv "${BUILD_DIR}/target/${ARCHIVE_NAME}" "/tmp/${ARCHIVE_NAME}"
+          ( cd /tmp && zip -qr "${GITHUB_WORKSPACE}/${ARCHIVE_NAME}.zip" "${ARCHIVE_NAME}" )
+          ls -lh "${GITHUB_WORKSPACE}/${ARCHIVE_NAME}.zip"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.BUNDLE_NAME }}
-          path: ${{ env.BUNDLE_NAME }}.zip
+          name: ${{ env.ARCHIVE_NAME }}
+          path: ${{ env.ARCHIVE_NAME }}.zip
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -91,32 +135,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cat > /tmp/release-notes.md <<'EOF'
-          ## TuxGuitar LiteX 0.0.2d
-
-          **Установлено по умолчанию**
-          - Шрифт нот (`font.note`): DejaVu Sans Condensed, 9.0
-          - Шрифт текста (`font.text`): DejaVu Sans Condensed, 8.0
-          - Цвет проигрываемой ноты (`color.play.note`): `#00FF00`
-          - Цвет выделения (`color.selection`): `#7498D0`
-          - Скин Breeze (остальные скины вырезаны из сборки)
-          - Скрыто отображение панели инструментов редактирования и основного тулбара
-
-          **Интерфейс**
-          - Изменён порядок и наполнение основного тулбара
-          - Реализован перенос элементов основного тулбара при уменьшении окна
-
-          **Удалено**
-          - Все скины, кроме Breeze
-          - Плагины: System tray (tray-swt), FTP для Collection Browser, Debug helper,
-            FluidSynth output, Jack Audio Connection Kit output,
-            TuxGuitar Synthesizer — Gervill extension
-
-          Сборка: Windows x86_64, SWT, portable (без установщика).
-          Распакуйте архив и запустите `tuxguitar.exe` (нужна Java 17+ в `PATH`
-          или в подпапке `jre`).
-          EOF
+          notes="Что нового.txt"
+          if [ ! -f "$notes" ]; then
+            notes="/tmp/release-notes.md"
+            printf 'TuxGuitar LiteX %s\n\nСборка: Windows x86_64, SWT, portable.\n' "${RELEASE_VERSION}" > "$notes"
+          fi
           gh release create "${GITHUB_REF_NAME}" \
-            --title "TuxGuitar LiteX ${GITHUB_REF_NAME#v}" \
-            --notes-file /tmp/release-notes.md \
-            "${BUNDLE_NAME}.zip"
+            --title "TuxGuitar LiteX ${RELEASE_VERSION}" \
+            --notes-file "$notes" \
+            "${ARCHIVE_NAME}.zip"

@@ -1,0 +1,11 @@
+1. Установлены по умолчанию:
+  - Шрифт нот (font.note): DejaVu Sans Condensed, 9.0.
+  - Шрифт текста (font.text): DejaVu Sans Condensed, 8.0.
+  - Цвет проигрываемой ноты (color.play.note): 0,255,0 = #00FF00.
+  - Цвет выделения (color.selection) уже был 116,152,208 = #7498D0.
+  - Скин Breeze (Проверить, остальные были  вырезаны из сборки).
+  - Скрыто отображение панели инструментов редактирования и основного тулбара.
+2. Изменен порядок и наполнение основного тулбара.
+3. Реализован перенос элементов основного тулбара при уменьшении окна.
+4. Удалены все скины кроме Breeze.
+5. Удалены плагины: System tray plugin (tray-swt, ниже), FTP plugin for Collection Browser, Debug helper plugin, FluidSynth output plugin, Jack Audio Connection Kit output plugin, TuxGuitar Synthesizer - Gervill extension.
