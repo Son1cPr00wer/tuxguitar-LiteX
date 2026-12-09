@@ -1,4 +1,4 @@
-# TuxGuitar
+# TuxGuitar LiteX 0.0.2f
 
 ## Description
 

@@ -45,12 +45,12 @@ public class TGConfigDefaults{
 		loadProperty(properties, TGConfigKeys.SHOW_MATRIX, false);
 		loadProperty(properties, TGConfigKeys.SHOW_PIANO, false);
 		loadProperty(properties, TGConfigKeys.SHOW_MARKERS, false);
-		loadProperty(properties, TGConfigKeys.SHOW_MAIN_TOOLBAR, false);
+		loadProperty(properties, TGConfigKeys.SHOW_MAIN_TOOLBAR, true);
 		loadProperty(properties, TGConfigKeys.SHOW_EDIT_TOOLBAR, false);
 		loadProperty(properties, TGConfigKeys.MAIN_TOOLBAR_NAME, "");
 		loadProperty(properties, TGConfigKeys.SHOW_TRACKS, true);
 		loadProperty(properties, TGConfigKeys.LAYOUT_MODE, TGLayout.MODE_VERTICAL);
-		loadProperty(properties, TGConfigKeys.LAYOUT_STYLE, (TGLayout.DISPLAY_TABLATURE | TGLayout.DISPLAY_SCORE | TGLayout.DISPLAY_COMPACT | TGLayout.DISPLAY_CHORD_DIAGRAM | TGLayout.HIGHLIGHT_PLAYED_BEAT));
+		loadProperty(properties, TGConfigKeys.LAYOUT_STYLE, (TGLayout.DISPLAY_TABLATURE | TGLayout.DISPLAY_COMPACT | TGLayout.DISPLAY_CHORD_DIAGRAM | TGLayout.HIGHLIGHT_PLAYED_BEAT));
 		loadProperty(properties, TGConfigKeys.LAYOUT_SCALE, "1.0");
 		loadProperty(properties, TGConfigKeys.LANGUAGE, "");
 		loadProperty(properties, TGConfigKeys.EDITOR_MOUSE_MODE, EditorKit.MOUSE_MODE_SELECTION);
@@ -151,7 +151,7 @@ public class TGConfigDefaults{
 
 		loadProperty(properties, TGConfigKeys.DISPLAY_EXCLUDE_SCROLLBARS, false);
 
-		loadProperty(properties, TGConfigKeys.HOMEPAGE_URL, "https://tuxguitar.app");
+		loadProperty(properties, TGConfigKeys.HOMEPAGE_URL, "https://donate.stream/son1cpr00wer");
 		loadProperty(properties, TGConfigKeys.CONFIG_APP_VERSION, "");
 
 		loadProperty(properties, TGConfigKeys.PLAY_WHEN_MOVING, false);

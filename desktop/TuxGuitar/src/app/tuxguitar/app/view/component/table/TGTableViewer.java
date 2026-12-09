@@ -55,8 +55,6 @@ public class TGTableViewer implements TGEventListener {
 	private TGContext context;
 	private UIPanel composite;
 	private UIScrollBarPanel trackTableComposite;
-	private UIScrollBarPanel volumeComposite;
-	private TGTableMixer mixer;
 	private UIScrollBar hScroll;
 	private UIScrollBar vScroll;
 	private TrackMenu menu;
@@ -93,15 +91,9 @@ public class TGTableViewer implements TGEventListener {
 		UITableLayout uiLayout = new UITableLayout();
 		this.composite.setLayout(uiLayout);
 
-		// volume controls
-		this.volumeComposite = this.getUIFactory().createScrollBarPanel(this.composite, true, false, false);
-		uiLayout.set(volumeComposite, 1, 1, UITableLayout.ALIGN_CENTER, UITableLayout.ALIGN_FILL, false, true, 1, 1, null, null, 0f);
-		volumeComposite.setLayout(new UIScrollBarPanelLayout(false, true, false, true, false, true));
-		this.mixer = new TGTableMixer(this.volumeComposite, this.getUIFactory(), context);
-
-		// track table
+		// track table: it takes the whole width of the viewer
 		this.trackTableComposite = this.getUIFactory().createScrollBarPanel(this.composite, true, true, true);
-		uiLayout.set(this.trackTableComposite, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, null, null, 0f);
+		uiLayout.set(this.trackTableComposite, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, null, null, 0f);
 		this.addColorModel();
 		this.loadConfig();
 		this.addLayout();
@@ -131,13 +123,6 @@ public class TGTableViewer implements TGEventListener {
 				TGTableViewer.this.trackTableComposite.layout();
 			}
 		});
-
-		this.volumeComposite.getVScroll().addSelectionListener(new UISelectionListener() {
-			@Override
-			public void onSelect(UISelectionEvent event) {
-				TGTableViewer.this.volumeComposite.layout();
-			}
-		});
 	}
 
 	private void addTable(){
@@ -146,7 +131,8 @@ public class TGTableViewer implements TGEventListener {
 		this.table.getColumnNumber().getControl().addMouseUpListener(listener);
 		this.table.getColumnSoloMute().getControl().addMouseUpListener(listener);
 		this.table.getColumnName().getControl().addMouseUpListener(listener);
-		this.table.getColumnInstrument().getControl().addMouseUpListener(listener);
+		this.table.getColumnVolume().getControl().addMouseUpListener(listener);
+		this.table.getColumnBalance().getControl().addMouseUpListener(listener);
 		this.table.getColumnCanvas().getControl().addMouseUpListener(listener);
 
 		this.table.getColumnCanvas().getControl().addResizeListener(new UIResizeListener() {
@@ -166,7 +152,8 @@ public class TGTableViewer implements TGEventListener {
 		this.table.getColumnNumber().setTitle(TuxGuitar.getProperty("track.number"));
 		this.table.getColumnSoloMute().setTitle(TuxGuitar.getProperty("track.short-solo-mute"));
 		this.table.getColumnName().setTitle(TuxGuitar.getProperty("track.name"));
-		this.table.getColumnInstrument().setTitle(TuxGuitar.getProperty("track.instrument"));
+		this.table.getColumnVolume().setTitle(TuxGuitar.getProperty("instrument.volume"));
+		this.table.getColumnBalance().setTitle(TuxGuitar.getProperty("instrument.balance"));
 		this.loadMenuProperties();
 	}
 
@@ -240,13 +227,9 @@ public class TGTableViewer implements TGEventListener {
 		return TuxGuitar.getInstance().getTablatureEditor();
 	}
 
-	private String getInstrument(TGTrack track){
+	private TGChannel getChannel(TGTrack track){
 		TGSong song = TuxGuitar.getInstance().getDocumentManager().getSong();
-		TGChannel channel = TuxGuitar.getInstance().getSongManager().getChannel(song, track.getChannelId());
-		if( channel != null ){
-			return ( channel.getName() != null ? channel.getName() : new String() );
-		}
-		return new String();
+		return TuxGuitar.getInstance().getSongManager().getChannel(song, track.getChannelId());
 	}
 
 	private void updateTable(){
@@ -254,7 +237,6 @@ public class TGTableViewer implements TGEventListener {
 			this.updateTableMenu();
 
 			TGSong song = TuxGuitar.getInstance().getDocumentManager().getSong();
-			this.mixer.update(song);
 			int count = song.countTracks();
 			this.table.removeRowsAfter(count);
 			for(int i = this.table.getRowCount(); i < count; i ++){
@@ -273,8 +255,11 @@ public class TGTableViewer implements TGEventListener {
 					//Name
 					this.updateTableTextRow(row.getName(), track, track.getName());
 
-					//Instrument
-					this.updateTableTextRow(row.getInstrument(), track, getInstrument(track));
+					//Volume
+					this.updateTableVolumeRow(row.getVolume(), track);
+
+					//Balance
+					this.updateTableBalanceRow(row.getBalance(), track);
 
 					row.setMouseUpListenerLabel(new UIMouseUpListener() {
 						public void onMouseUp(UIMouseEvent event) {
@@ -391,6 +376,19 @@ public class TGTableViewer implements TGEventListener {
 		cell.setMute(track.isMute());
 		updateTableRow(cell, track);
 	}
+
+	private void updateTableVolumeRow(TGTableRowVolumeCell cell, TGTrack track) {
+		TGChannel channel = getChannel(track);
+		cell.setChannel(channel);
+		updateTableRow(cell, track);
+	}
+
+	private void updateTableBalanceRow(TGTableRowBalanceCell cell, TGTrack track) {
+		TGChannel channel = getChannel(track);
+		cell.setChannel(channel);
+		updateTableRow(cell, track);
+	}
+
 	private void updateTableMenu() {
 		this.disposeMenu();
 		this.createTrackMenu();
@@ -419,14 +417,19 @@ public class TGTableViewer implements TGEventListener {
 		for(int i = 0; i < rows; i ++){
 			TGTableRow row = this.table.getRow(i);
 
-			row.getNumber().setText(Integer.toString(((TGTrack)row.getNumber().getData(TGTrack.class.getName())).getNumber()));
-			row.getSoloMute().setSolo(((TGTrack)row.getSoloMute().getData(TGTrack.class.getName())).isSolo());
-			row.getSoloMute().setMute(((TGTrack)row.getSoloMute().getData(TGTrack.class.getName())).isMute());
+			TGTrack track = (TGTrack)row.getNumber().getData(TGTrack.class.getName());
 
-			row.getName().setText(((TGTrack)row.getName().getData(TGTrack.class.getName())).getName());
-			row.getInstrument().setText(getInstrument((TGTrack)row.getInstrument().getData(TGTrack.class.getName())));
+			row.getNumber().setText(Integer.toString(track.getNumber()));
+			row.getSoloMute().setSolo(track.isSolo());
+			row.getSoloMute().setMute(track.isMute());
+			row.getName().setText(track.getName());
+
+			TGChannel channel = getChannel(track);
+			if( channel != null ){
+				row.getVolume().updateValue(channel.getVolume());
+				row.getBalance().updateValue(channel.getBalance());
+			}
 		}
-		this.mixer.updateInstrumentsNames();
 	}
 
 	private void redrawRows(int selectedTrack) {

@@ -28,7 +28,8 @@ public class TGTableRowLayout extends UIAbstractLayout {
 		this.setBounds(this.row.getTable().getColumnNumber(), this.row.getNumber(), rowHeight);
 		this.setBounds(this.row.getTable().getColumnSoloMute(), this.row.getSoloMute(), rowHeight);
 		this.setBounds(this.row.getTable().getColumnName(), this.row.getName(), rowHeight);
-		this.setBounds(this.row.getTable().getColumnInstrument(), this.row.getInstrument(), rowHeight);
+		this.setBounds(this.row.getTable().getColumnVolume(), this.row.getVolume(), rowHeight);
+		this.setBounds(this.row.getTable().getColumnBalance(), this.row.getBalance(), rowHeight);
 		this.setBounds(this.row.getTable().getColumnCanvas(), this.row.getPainter(), rowHeight);
 	}
 

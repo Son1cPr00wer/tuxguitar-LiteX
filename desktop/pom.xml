@@ -5,7 +5,7 @@
 	<groupId>app.tuxguitar</groupId>
 	<artifactId>tuxguitar-pom</artifactId>
 	<packaging>pom</packaging>
-	<version>0.02d-SNAPSHOT</version>
+	<version>0.02f-SNAPSHOT</version>
 	<name>${project.artifactId}</name>
 
 	<dependencyManagement>

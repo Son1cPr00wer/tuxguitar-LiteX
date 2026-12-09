@@ -20,7 +20,8 @@ public class TGTableRow {
 	private TGTableRowTextCell number;
 	private TGTableRowButtonsCell soloMute;
 	private TGTableRowTextCell name;
-	private TGTableRowTextCell instrument;
+	private TGTableRowVolumeCell volume;
+	private TGTableRowBalanceCell balance;
 	private UICanvas painter;
 
 	private UIMouseUpListener mouseUpListenerLabel;
@@ -60,10 +61,11 @@ public class TGTableRow {
 		this.name.addMouseUpListener(mouseListenerLabel);
 		this.name.addMouseDoubleClickListener(mouseListenerLabel);
 
-		this.instrument = new TGTableRowTextCell(this);
-		this.instrument.addMouseDownListener(mouseListenerLabel);
-		this.instrument.addMouseUpListener(mouseListenerLabel);
-		this.instrument.addMouseDoubleClickListener(mouseListenerLabel);
+		// volume slider
+		this.volume = new TGTableRowVolumeCell(this);
+
+		// balance slider
+		this.balance = new TGTableRowBalanceCell(this);
 
 		this.painter = uiFactory.createCanvas(this.row, false);
 		this.painter.addMouseDownListener(mouseListenerCanvas);
@@ -77,14 +79,16 @@ public class TGTableRow {
 		this.number.setBgColor(background);
 		this.soloMute.setBgColor(background);
 		this.name.setBgColor(background);
-		this.instrument.setBgColor(background);
+		this.volume.setBgColor(background);
+		this.balance.setBgColor(background);
 	}
 
 	public void setFgColor(UIColor foreground){
 		this.number.setFgColor(foreground);
 		this.soloMute.setFgColor(foreground);
 		this.name.setFgColor(foreground);
-		this.instrument.setFgColor(foreground);
+		this.volume.setFgColor(foreground);
+		this.balance.setFgColor(foreground);
 	}
 
 	public void dispose(){
@@ -103,8 +107,12 @@ public class TGTableRow {
 		return this.painter;
 	}
 
-	public TGTableRowTextCell getInstrument() {
-		return this.instrument;
+	public TGTableRowVolumeCell getVolume() {
+		return this.volume;
+	}
+
+	public TGTableRowBalanceCell getBalance() {
+		return this.balance;
 	}
 
 	public TGTableRowTextCell getName() {

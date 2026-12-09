@@ -25,7 +25,8 @@ public class TGTable {
 	private TGTableHeaderLabel columnNumber;
 	private TGTableHeaderLabel columnSoloMute;
 	private TGTableHeaderLabel columnName;
-	private TGTableHeaderLabel columnInstrument;
+	private TGTableHeaderLabel columnVolume;
+	private TGTableHeaderLabel columnBalance;
 	private TGTableHeaderMeasures columnCanvas;
 	private List<TGTableRow> rows;
 
@@ -46,7 +47,8 @@ public class TGTable {
 		this.columnNumber = new TGTableHeaderLabel(this);
 		this.columnSoloMute = new TGTableHeaderLabel(this);
 		this.columnName = new TGTableHeaderLabel(this);
-		this.columnInstrument = new TGTableHeaderLabel(this);
+		this.columnVolume = new TGTableHeaderLabel(this);
+		this.columnBalance = new TGTableHeaderLabel(this);
 		this.columnCanvas = new TGTableHeaderMeasures(this);
 
 		this.rowControl = uiFactory.createPanel(this.table, false);
@@ -83,10 +85,13 @@ public class TGTable {
 		int columnIndex = 0;
 		this.createColumnHeaderLayout(uiLayout, this.columnNumber, ++columnIndex, false, null);
 		this.createColumnHeaderLayout(uiLayout, this.columnSoloMute, ++columnIndex, false, null);
-		this.createColumnHeaderLayout(uiLayout, this.columnName, ++columnIndex, false, 250f);
-		this.createColumnDividerLayout(uiLayout, dividerHelper.createDivider(this.columnName, this.columnInstrument, false), ++columnIndex);
-		this.createColumnHeaderLayout(uiLayout, this.columnInstrument, ++columnIndex, false, 250f);
-		this.createColumnDividerLayout(uiLayout, dividerHelper.createDivider(this.columnInstrument, this.columnCanvas, true), ++columnIndex);
+		// "Имя" column: reduced from 250 to 235 (~5% smaller)
+		this.createColumnHeaderLayout(uiLayout, this.columnName, ++columnIndex, false, 235f);
+		this.createColumnDividerLayout(uiLayout, dividerHelper.createDivider(this.columnName, this.columnVolume, false), ++columnIndex);
+		this.createColumnHeaderLayout(uiLayout, this.columnVolume, ++columnIndex, false, 120f);
+		this.createColumnDividerLayout(uiLayout, dividerHelper.createDivider(this.columnVolume, this.columnBalance, false), ++columnIndex);
+		this.createColumnHeaderLayout(uiLayout, this.columnBalance, ++columnIndex, false, 120f);
+		this.createColumnDividerLayout(uiLayout, dividerHelper.createDivider(this.columnBalance, this.columnCanvas, true), ++columnIndex);
 		this.createColumnHeaderLayout(uiLayout, this.columnCanvas, ++columnIndex, true, null);
 
 		this.columnControl.setLayout(uiLayout);
@@ -103,6 +108,7 @@ public class TGTable {
 		uiLayout.set(column.getControl(), UITableLayout.MINIMUM_PACKED_WIDTH, minimumPackedWidth);
 		uiLayout.set(column.getControl(), UITableLayout.MARGIN, 0f);
 	}
+
 	public void createRow(){
 		this.rows.add(new TGTableRow(this));
 	}
@@ -127,8 +133,12 @@ public class TGTable {
 		return this.rowControl;
 	}
 
-	public TGTableHeaderLabel getColumnInstrument() {
-		return this.columnInstrument;
+	public TGTableHeaderLabel getColumnVolume() {
+		return this.columnVolume;
+	}
+
+	public TGTableHeaderLabel getColumnBalance() {
+		return this.columnBalance;
 	}
 
 	public TGTableHeaderLabel getColumnName() {

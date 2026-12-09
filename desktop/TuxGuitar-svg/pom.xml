@@ -4,7 +4,7 @@
 	<parent>
 		<artifactId>tuxguitar-pom</artifactId>
 		<groupId>app.tuxguitar</groupId>
-		<version>0.02d-SNAPSHOT</version>
+		<version>0.02f-SNAPSHOT</version>
 	</parent>
 
 	<modelVersion>4.0.0</modelVersion>
