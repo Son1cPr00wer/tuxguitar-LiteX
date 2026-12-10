@@ -1,3 +1,26 @@
+TuxGuitar LiteX 0.0.2f (2026-12-09) changes:
+
+* Show the main toolbar by default
+* Remove the instrument volume panel
+* Extend the track panel to the full window width and add a volume slider column
+* Fix volume and balance sliders
+* "Support the project" menu item opens https://donate.stream/son1cpr00wer
+
+TuxGuitar LiteX 0.0.2d (2026-12-08) changes:
+
+* Set defaults: note font DejaVu Sans Condensed 9.0 and text font DejaVu Sans
+  Condensed 8.0
+* Set default color of the played note to #00FF00 and of the selection to
+  #7498D0
+* Keep only the Breeze skin, remove all other skins
+* Hide the score and the track editing panels
+* Change order and content of the main toolbar
+* Wrap main toolbar items when the window is narrowed
+* Remove plugins: System tray (tray-swt), FTP for Collection Browser, Debug
+  helper, FluidSynth output, Jack Audio Connection Kit output, TuxGuitar
+  Synthesizer - Gervill extension
+* "Support the project" menu item opens https://donate.stream/son1cpr00wer
+
 TuxGuitar 2.1.1 (2026-10-23) changes:
 
 * Add tonic note highlighting on fretboard
