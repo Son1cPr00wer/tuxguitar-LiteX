@@ -38,7 +38,7 @@ public class MidiPortProviderImpl implements MidiOutputPortProvider{
 							break;
 						}
 					}
-					if(!exists){
+					if(!exists && !isExcluded(infos[i])){
 						MidiDevice device = MidiSystem.getMidiDevice(infos[i]);
 						if(device.getMaxReceivers() == 0 || device instanceof Sequencer){
 							continue;
@@ -58,6 +58,15 @@ public class MidiPortProviderImpl implements MidiOutputPortProvider{
 		}catch (Throwable t) {
 			throw new MidiPlayerException(TuxGuitar.getProperty("jsa.error.unknown"),t);
 		}
+	}
+
+	/**
+	 * The software synthesizer bundled with the JDK (Gervill) is not wanted as an
+	 * output port: it duplicates the "TuxGuitar Synthesizer" plugin and sounds worse.
+	 */
+	private boolean isExcluded(MidiDevice.Info info) {
+		String name = (info.getName() != null ? info.getName() : "");
+		return (name.trim().equalsIgnoreCase("Gervill"));
 	}
 
 	public void closeAll() {

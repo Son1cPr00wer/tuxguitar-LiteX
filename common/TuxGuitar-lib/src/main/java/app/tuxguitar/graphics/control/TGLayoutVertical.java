@@ -86,7 +86,7 @@ public class TGLayoutVertical extends TGLayout{
 					addTrackPosition(track.getNumber(),posY,lineHeight);
 
 					float emptyX = (this.marginLeft + fromX + line.tempWith + 2);
-					float emptyWith = ( this.maximumWidth - emptyX );
+					float emptyWith = ( clientArea.getX() + this.marginLeft + this.maximumWidth - emptyX );
 					if((emptyWith - 20) > 0 && (line.lastIndex + 1) >= measureCount){
 						if(emptyX < (clientArea.getX() + clientArea.getWidth())){
 							emptyX = (emptyX < clientArea.getX() ? clientArea.getX() :emptyX);

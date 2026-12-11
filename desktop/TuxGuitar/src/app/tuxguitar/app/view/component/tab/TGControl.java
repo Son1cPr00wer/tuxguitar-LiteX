@@ -187,7 +187,7 @@ public class TGControl {
 					|| (this.tablature.getViewLayout().getMode() != this.lastLayoutMode)) {
 				int lastWidth = this.width;
 				int lastHeight = this.height;
-				this.tablature.paintTablature(painter, this.canvas.getBounds(), -this.scrollX, -this.scrollY, marginRight, marginBottom);
+				this.tablature.paintTablature(painter, new UIRectangle(0f, 0f, canvasWidth, canvasHeight), -this.scrollX, -this.scrollY, marginRight, marginBottom);
 				this.width = Math.round(this.tablature.getViewLayout().getWidth());
 				this.height = Math.round(this.tablature.getViewLayout().getHeight());
 				this.lastPaintedPlayedMeasure = playedMeasure;
@@ -195,7 +195,7 @@ public class TGControl {
 				if (moved && (scale != this.lastScale) || (lastWidth != this.width) || (lastHeight != this.height)) {
 					// move to caret measure and redraw a second time
 					this.jumpTo(this.tablature.getCaret().getMeasure(), false);
-					this.tablature.paintTablature(painter, this.canvas.getBounds(), -this.scrollX, -this.scrollY, marginRight, marginBottom);
+					this.tablature.paintTablature(painter, new UIRectangle(0f, 0f, canvasWidth, canvasHeight), -this.scrollX, -this.scrollY, marginRight, marginBottom);
 				}
 			}
 

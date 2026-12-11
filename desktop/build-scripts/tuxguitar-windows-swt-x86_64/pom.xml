@@ -4,7 +4,7 @@
 	<parent>
 		<artifactId>tuxguitar-pom</artifactId>
 		<groupId>app.tuxguitar</groupId>
-		<version>0.02f-SNAPSHOT</version>
+		<version>0.03d-SNAPSHOT</version>
 		<relativePath>../../</relativePath>
 	</parent>
 
@@ -48,6 +48,8 @@
 		<module>../../TuxGuitar-svg</module>
 		<module>../../TuxGuitar-image-swt</module>
 		<module>../../TuxGuitar-synth</module>
+		<module>../../gervill</module>
+		<module>../../TuxGuitar-synth-gervill</module>
 		<module>../../TuxGuitar-synth-export</module>
 	</modules>
 
@@ -68,6 +70,13 @@
 						<configuration>
 							<artifactItems>
 								<!-- LIBRARIES -->
+								<artifactItem>
+									<groupId>media.sound</groupId>
+									<artifactId>gervill</artifactId>
+									<version>1.0</version>
+									<destFileName>gervill.jar</destFileName>
+									<outputDirectory>${project.build.directory}/${project.finalName}/lib</outputDirectory>
+								</artifactItem>
 								<artifactItem>
 									<groupId>${project.groupId}</groupId>
 									<artifactId>tuxguitar</artifactId>
@@ -274,6 +283,12 @@
 								</artifactItem>
 								<artifactItem>
 									<groupId>${project.groupId}</groupId>
+									<artifactId>tuxguitar-synth-gervill</artifactId>
+									<destFileName>tuxguitar-synth-gervill.jar</destFileName>
+									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
+								</artifactItem>
+								<artifactItem>
+									<groupId>${project.groupId}</groupId>
 									<artifactId>tuxguitar-synth-export</artifactId>
 									<destFileName>tuxguitar-synth-export.jar</destFileName>
 									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
@@ -307,6 +322,9 @@
 								</copy>
 								<copy todir="${project.build.directory}/${project.finalName}/dist" overwrite="true">
 									<fileset dir="${project.rootPath}/TuxGuitar/dist/" />
+								</copy>
+								<copy todir="${project.build.directory}/${project.finalName}/share/soundfont" overwrite="true">
+									<fileset dir="${project.rootPath}/TuxGuitar-resources/resources/soundfont" />
 								</copy>
 
 								<copy todir="${project.build.directory}/${project.finalName}" overwrite="true">
@@ -357,6 +375,7 @@
 									<opt>-Djava.library.path=lib</opt>
 									<opt>-Dtuxguitar.home.path=.</opt>
 									<opt>-Dtuxguitar.share.path=share</opt>
+									<opt>--add-exports=java.desktop/com.sun.media.sound=ALL-UNNAMED</opt>
 								</opts>
 							</jre>
 						</configuration>

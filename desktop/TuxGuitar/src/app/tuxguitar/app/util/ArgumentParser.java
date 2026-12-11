@@ -59,7 +59,7 @@ public class ArgumentParser {
 		for(int i = 0;i < this.arguments.length;i++){
 			for(int j = 0;j < OPTION_VERSION.length;j++){
 				if(this.arguments[i].equals(OPTION_VERSION[j])){
-					print(TGApplication.NAME + " - " + TGVersion.CURRENT.getVersion());
+					print(TGApplication.NAME + " - " + TGApplication.VERSION);
 
 					this.processAndExit = true;
 				}

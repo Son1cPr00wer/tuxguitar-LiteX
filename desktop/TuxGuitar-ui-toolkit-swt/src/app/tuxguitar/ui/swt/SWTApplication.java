@@ -2,11 +2,15 @@ package app.tuxguitar.ui.swt;
 
 import java.net.URL;
 
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.program.Program;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Monitor;
 import app.tuxguitar.ui.UIApplication;
 import app.tuxguitar.ui.UIFactory;
 import app.tuxguitar.ui.appearance.UIAppearance;
+import app.tuxguitar.ui.resource.UISize;
 import app.tuxguitar.ui.swt.appearance.SWTAppearance;
 
 public class SWTApplication extends SWTComponent<Display> implements UIApplication {
@@ -43,6 +47,15 @@ public class SWTApplication extends SWTComponent<Display> implements UIApplicati
 
 	public void runInUiThread(Runnable runnable) {
 		this.getControl().asyncExec(runnable);
+	}
+
+	public UISize getScreenSize() {
+		Monitor monitor = this.getDisplay().getPrimaryMonitor();
+		if( monitor != null ) {
+			Rectangle bounds = monitor.getBounds();
+			return new UISize(bounds.width, bounds.height);
+		}
+		return null;
 	}
 
 	public void openUrl(URL url) {

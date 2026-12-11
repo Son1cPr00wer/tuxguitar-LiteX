@@ -26,6 +26,8 @@ import app.tuxguitar.song.models.TGMeasure;
 import app.tuxguitar.song.models.TGMeasureHeader;
 import app.tuxguitar.song.models.TGNote;
 import app.tuxguitar.song.models.TGSong;
+import app.tuxguitar.ui.UIApplication;
+import app.tuxguitar.ui.resource.UIColor;
 import app.tuxguitar.ui.resource.UIPainter;
 import app.tuxguitar.ui.resource.UIRectangle;
 import app.tuxguitar.ui.resource.UIResourceFactory;
@@ -36,9 +38,12 @@ import app.tuxguitar.util.TGNoteRange;
 
 public class Tablature implements TGController {
 
-	public static final Float DEFAULT_SCALE = 1f;
+	public static final Float DEFAULT_SCALE = 0.9f;
 	public static final Float MIN_SCALE = 0.5f;
 	public static final Float MAX_SCALE = 2f;
+
+	/** Part of the screen width occupied by the sheet of paper. */
+	public static final float PAGE_WIDTH_RATIO = 0.42f;
 
 	private TGContext context;
 	private UIResourceFactory resourceFactory;
@@ -51,6 +56,9 @@ public class Tablature implements TGController {
 	private TGLayout viewLayout;
 	private EditorKit editorKit;
 	private Float scale;
+	private UIColor pageAreaColor;
+	private UIColor pageColor;
+	private UIColor pageBorderColor;
 
 	public Tablature(TGContext context, TGDocumentManager documentManager) {
 		this.context = context;
@@ -89,15 +97,132 @@ public class Tablature implements TGController {
 	}
 
 	public void paintTablature(UIPainter painter, UIRectangle area, float fromX, float fromY, float marginRight, float marginBottom){
-		this.getViewLayout().fillBackground(painter, area);
-		UIRectangle availableArea = area.clone();
+		// The song is painted on a sheet of paper: the sheet occupies a fixed part of
+		// the screen width and is centered, the space around it is filled with gray.
+		UIRectangle pageArea = this.getPageArea(area);
+		float contentX = fromX;
+		UIRectangle contentArea = area;
+		if( pageArea != null ) {
+			this.fillArea(painter, area, this.getPageAreaColor());
+			this.fillArea(painter, pageArea, this.getPageColor());
+			contentArea = pageArea;
+			contentX = (fromX + pageArea.getX());
+		} else {
+			this.getViewLayout().fillBackground(painter, area);
+		}
+
+		UIRectangle availableArea = contentArea.clone();
 		UISize availableAreaSize = availableArea.getSize();
 		availableAreaSize.setWidth(availableAreaSize.getWidth() - marginRight);
 		availableAreaSize.setHeight(availableAreaSize.getHeight() - marginBottom);
-		this.getViewLayout().paint(painter, availableArea, fromX, fromY);
+		this.getViewLayout().paint(painter, availableArea, contentX, fromY);
 		this.getCaret().paintCaret(this.getViewLayout(), painter);
 		this.getEditorKit().paintSelection(this.getViewLayout(), painter);
 		this.getSelector().paintSelectedArea(this.getViewLayout(), painter);
+        if( pageArea != null ) {
+            // The sheet is painted again after the content: notes scrolled out of the page
+            // must not cover the gray area around the sheet nor its border.
+            this.fillSurrounding(painter, area, pageArea, this.getPageAreaColor());
+            this.drawAreaBorder(painter, pageArea, this.getPageBorderColor());
+        }
+	}
+
+	/**
+	 * Rectangle of the sheet of paper, or null when the layout does not use a page
+	 * (horizontal view or the canvas is too narrow).
+	 */
+	protected UIRectangle getPageArea(UIRectangle area) {
+		if( this.getViewLayout().getMode() != TGLayout.MODE_VERTICAL ) {
+			return null;
+		}
+		float pageWidth = this.getPageWidth(area);
+		if( pageWidth <= 0f ) {
+			return null;
+		}
+		float pageLeft = (area.getX() + (area.getWidth() - pageWidth) / 2f);
+		return new UIRectangle(pageLeft, area.getY(), pageWidth, area.getHeight());
+	}
+
+	/**
+	 * Width of the sheet of paper: always the same part of the screen width, even
+	 * when the window is smaller than the sheet (as requested).
+	 */
+	protected float getPageWidth(UIRectangle area) {
+		float screenWidth = 0f;
+		UIApplication application = TGApplication.getInstance(this.context).getApplication();
+		if( application != null && application.getScreenSize() != null ) {
+			screenWidth = application.getScreenSize().getWidth();
+		}
+		if( screenWidth > 0f ) {
+			return (screenWidth * PAGE_WIDTH_RATIO);
+		}
+		return (area.getWidth() * PAGE_WIDTH_RATIO);
+	}
+
+	private void fillArea(UIPainter painter, UIRectangle area, UIColor color) {
+		if( color == null || area.getWidth() <= 0f || area.getHeight() <= 0f ) {
+			return;
+		}
+		painter.setBackground(color);
+		painter.initPath(UIPainter.PATH_FILL);
+		painter.addRectangle(area.getX(), area.getY(), area.getWidth(), area.getHeight());
+		painter.closePath();
+	}
+
+    /**
+     * Fills with the given color the part of the canvas which is out of the sheet of paper.
+     */
+    private void fillSurrounding(UIPainter painter, UIRectangle area, UIRectangle pageArea, UIColor color) {
+        if( color == null ) {
+            return;
+        }
+        float areaRight = (area.getX() + area.getWidth());
+        float areaBottom = (area.getY() + area.getHeight());
+        float pageRight = (pageArea.getX() + pageArea.getWidth());
+        float pageBottom = (pageArea.getY() + pageArea.getHeight());
+        float topHeight = (Math.min(areaBottom, pageArea.getY()) - area.getY());
+        float bottomTop = Math.max(area.getY(), pageBottom);
+        float leftWidth = (Math.min(areaRight, pageArea.getX()) - area.getX());
+        float rightLeft = Math.max(area.getX(), pageRight);
+        this.fillArea(painter, new UIRectangle(area.getX(), area.getY(), area.getWidth(), topHeight), color);
+        this.fillArea(painter, new UIRectangle(area.getX(), bottomTop, area.getWidth(), areaBottom - bottomTop), color);
+        this.fillArea(painter, new UIRectangle(area.getX(), pageArea.getY(), leftWidth, pageArea.getHeight()), color);
+        this.fillArea(painter, new UIRectangle(rightLeft, pageArea.getY(), areaRight - rightLeft, pageArea.getHeight()), color);
+    }
+
+	private void drawAreaBorder(UIPainter painter, UIRectangle area, UIColor color) {
+		if( color == null ) {
+			return;
+		}
+		painter.setForeground(color);
+		painter.setLineWidth(UIPainter.THINNEST_LINE_WIDTH);
+		painter.initPath(UIPainter.PATH_DRAW);
+		painter.addRectangle(area.getX(), area.getY(), area.getWidth(), area.getHeight());
+		painter.closePath();
+	}
+
+	/** Gray background around the sheet of paper. */
+	protected UIColor getPageAreaColor() {
+		if( this.pageAreaColor == null ) {
+			this.pageAreaColor = this.getResourceFactory().createColor(160, 160, 160);
+		}
+		return this.pageAreaColor;
+	}
+
+	/** White background of the sheet of paper. */
+	protected UIColor getPageColor() {
+		if( this.pageColor == null ) {
+			this.pageColor = this.getResourceFactory().createColor(255, 255, 255);
+		}
+		return this.pageColor;
+	}
+
+	/** Border of the sheet of paper. */
+	protected UIColor getPageBorderColor() {
+		if( this.pageBorderColor == null ) {
+			this.pageBorderColor = this.getResourceFactory().createColor(0, 0, 0);
+		}
+		return this.pageBorderColor;
 	}
 
 	public Float getScale() {
@@ -215,9 +340,25 @@ public class Tablature implements TGController {
 	}
 
 	public void dispose(){
+		this.disposeColors();
 		this.getCaret().dispose();
 		this.getViewLayout().disposeLayout();
 		this.getResourceBuffer().disposeAllResources();
+	}
+
+	private void disposeColors(){
+		if( this.pageAreaColor != null ){
+			this.pageAreaColor.dispose();
+			this.pageAreaColor = null;
+		}
+		if( this.pageColor != null ){
+			this.pageColor.dispose();
+			this.pageColor = null;
+		}
+		if( this.pageBorderColor != null ){
+			this.pageBorderColor.dispose();
+			this.pageBorderColor = null;
+		}
 	}
 
 	public UIResourceFactory getResourceFactory(){

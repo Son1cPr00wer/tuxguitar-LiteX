@@ -8,6 +8,8 @@ import app.tuxguitar.app.view.util.TGBufferedPainterListenerLocked;
 import app.tuxguitar.app.view.util.TGBufferedPainterLocked.TGBufferedPainterHandle;
 import app.tuxguitar.document.TGDocumentContextAttributes;
 import app.tuxguitar.editor.action.TGActionProcessor;
+import app.tuxguitar.graphics.control.TGLayout;
+import app.tuxguitar.graphics.control.TGResourceBuffer;
 import app.tuxguitar.song.models.*;
 import app.tuxguitar.ui.event.UIMouseEvent;
 import app.tuxguitar.ui.resource.UIColor;
@@ -16,6 +18,8 @@ import app.tuxguitar.ui.resource.UIPainter;
 import app.tuxguitar.ui.widget.UICanvas;
 
 public class TGTableHeaderMeasures implements TGTableHeader, TGBufferedPainterHandle {
+
+	private static final float MARKER_TEXT_SPACING = 3f;
 
 	private TGTable table;
 	private UICanvas canvas;
@@ -106,14 +110,62 @@ public class TGTableHeaderMeasures implements TGTableHeader, TGBufferedPainterHa
 
 		int count = song.countMeasureHeaders();
 		int j = (int) Math.floor(scrollX / cellSize);
+		TGLayout layout = tablature.getViewLayout();
 		for (float x = -scrollX + j * cellSize; j < count && x < width; j++, x += cellSize) {
 			TGMeasureHeader header = song.getMeasureHeader(j);
-			// additional check (markerSize): is there enough room to draw marker?
-			if (header.hasMarker() && this.imgMarker!=null && markerSize>10.0f) {
-				painter.drawImage(this.imgMarker, 0, 0, this.imgMarker.getWidth(), this.imgMarker.getHeight(),
-						x + markerMargin, markerMargin, markerSize, markerSize);
+			if (header.hasMarker()) {
+				paintMarker(layout, painter, header, x, cellSize, markerMargin, markerSize);
 			}
 		}
+	}
+
+	private void paintMarker(TGLayout layout, UIPainter painter, TGMeasureHeader header, float cellX, float cellSize, float markerMargin, float markerSize) {
+		float iconX = (cellX + markerMargin);
+		float textX = iconX;
+
+		// additional check (markerSize): is there enough room to draw marker?
+		if (this.imgMarker != null && markerSize > 10.0f) {
+			painter.drawImage(this.imgMarker, 0, 0, this.imgMarker.getWidth(), this.imgMarker.getHeight(),
+					iconX, markerMargin, markerSize, markerSize);
+			textX = (iconX + markerSize + MARKER_TEXT_SPACING);
+		}
+
+		String title = getMarkerTitle(header);
+		if (title == null || layout == null || layout.getResources() == null) {
+			return;
+		}
+
+		layout.setMarkerStyle(painter, getMarkerColor(layout, header));
+
+		float textY = (markerMargin + Math.max(0f, ((markerSize - painter.getFMHeight()) / 2f)));
+		painter.drawString(title, textX, textY);
+	}
+
+	private String getMarkerTitle(TGMeasureHeader header) {
+		TGMarker marker = header.getMarker();
+		if (marker == null || marker.getTitle() == null) {
+			return null;
+		}
+		String title = marker.getTitle().trim();
+		return (title.length() > 0 ? title : null);
+	}
+
+	private UIColor getMarkerColor(TGLayout layout, TGMeasureHeader header) {
+		TGColor markerColor = header.getMarker().getColor();
+		TGResourceBuffer resourceBuffer = layout.getResourceBuffer();
+		String resourceKey = (TGMarker.class.getName() + "-table-" + header.getNumber());
+		UIColor color = resourceBuffer.getResource(resourceKey);
+
+		if (color != null && !color.isDisposed() &&
+				(color.getRed() != markerColor.getR() || color.getGreen() != markerColor.getG() || color.getBlue() != markerColor.getB())) {
+			resourceBuffer.disposeResource(resourceKey);
+			color = null;
+		}
+		if (color == null || color.isDisposed()) {
+			color = this.table.getUIFactory().createColor(markerColor.getR(), markerColor.getG(), markerColor.getB());
+			resourceBuffer.setResource(resourceKey, color);
+		}
+		return color;
 	}
 
 	public UICanvas getPaintableControl() {

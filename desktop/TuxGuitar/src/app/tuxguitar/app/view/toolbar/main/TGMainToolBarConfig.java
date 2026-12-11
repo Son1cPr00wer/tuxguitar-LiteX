@@ -15,7 +15,7 @@ public class TGMainToolBarConfig {
                         "composition.timesignature",
                         "toolbar.tempoIndicator",
                         "toolbar.separator",
-                        "view.zoom.out", "view.zoom.reset", "view.zoom.in",
+                        "view.zoom.out", "view.zoom.reset", "view.zoom.in", "toolbar.separator",
                         "track.add", "track.clone", "track.remove",
                         "toolbar.separator",
                         "repeat.open", "repeat.close", "repeat.alternative",
@@ -26,7 +26,7 @@ public class TGMainToolBarConfig {
                         "effects.tapping", "effects.fade-in",
                         "toolbar.separator",
                         "marker.add", "marker.list", "marker" };
-        private static final String[] DEFAULT_CENTER_CONTENT = new String[] { "toolbar.separator",
+        private static final String[] DEFAULT_CENTER_CONTENT = new String[] {
                         "transport.first", "transport.previous",
                         "transport.start", "transport.stop",
                         "transport.next", "transport.last" };
@@ -34,7 +34,6 @@ public class TGMainToolBarConfig {
         private static final String[] DEFAULT_RIGHT_CONTENT = new String[] { "transport.continuous-scrolling",
                         "transport.metronome", "transport.count-down", "transport.mode",
                         "toolbar.timeCounter",
-                        "toolbar.separator",
                         "composition.properties",
                         "view.show-instruments", "view.show-fretboard",
                         "view.layout.multitrack", "view.layout.compact",

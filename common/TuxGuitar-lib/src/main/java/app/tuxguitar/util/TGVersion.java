@@ -2,16 +2,22 @@ package app.tuxguitar.util;
 
 public class TGVersion implements Comparable<TGVersion> {
 
-	public static final TGVersion CURRENT = new TGVersion(0,0,2);
+	public static final TGVersion CURRENT = new TGVersion(0,0,3,"d");
 
 	private int major;
 	private int minor;
 	private int revision;
+	private String label;
 
 	public TGVersion(int major,int minor, int revision){
+		this(major, minor, revision, null);
+	}
+
+	public TGVersion(int major,int minor, int revision, String label){
 		this.major = major;
 		this.minor = minor;
 		this.revision = revision;
+		this.label = label;
 	}
 
 	public TGVersion(String version) {
@@ -27,7 +33,17 @@ public class TGVersion implements Comparable<TGVersion> {
 				this.major = Integer.valueOf(subVersions[0]);
 				this.minor = Integer.valueOf(subVersions[1]);
 				if (subVersions.length > 2) {
-					this.revision = Integer.valueOf(subVersions[2]);
+					// the revision may be followed by a label, e.g. "3b" in version "0.0.3b"
+					String revision = subVersions[2].trim();
+					int end = 0;
+					while (end < revision.length() && Character.isDigit(revision.charAt(end))) {
+						end++;
+					}
+					if (end == 0) {
+						throw new IllegalArgumentException();
+					}
+					this.revision = Integer.valueOf(revision.substring(0, end));
+					this.label = revision.substring(end);
 				}
 				if (this.major<0 || this.minor<0 || this.revision<0) {
 					throw new IllegalArgumentException();
@@ -59,10 +75,17 @@ public class TGVersion implements Comparable<TGVersion> {
 		return ( version.getMajor() == getMajor() && version.getMinor() == getMinor() && version.getRevision() == getRevision());
 	}
 
+	public String getLabel(){
+		return this.label;
+	}
+
 	public String getVersion(){
 		String version = (getMajor() + "." + getMinor());
 		if( getRevision() > 0 ){
 			version += ("." + getRevision());
+		}
+		if( this.label != null && this.label.length() > 0 ){
+			version += this.label;
 		}
 		return version;
 	}

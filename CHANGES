@@ -1,3 +1,18 @@
+TuxGuitar LiteX 0.0.3d (2026-11-27) changes:
+
+* Draw the staff in "page format" mode as a sheet, similar to GP5: always
+  centered and 42% of the current screen width
+* Fix the staff drawn over the sheet outline while scrolling
+* Remove Gervill from the "MIDI port" menu and restore TuxGuitar Synthesizer
+* Fix TuxGuitar Synthesizer by restoring the original gervill plugin instead of
+  the custom TGSynthSoftwareProcessor
+* Main toolbar: add a separator after view.zoom.in, remove the separators before
+  transport.first and after toolbar.timeCounter
+* Remove the "Skins" section from the settings
+* Add marker text on the bottom panel, using the same color and font as the
+  staff markers
+* "Support the project" menu item opens https://donate.stream/son1cpr00wer
+
 TuxGuitar LiteX 0.0.2f (2026-12-09) changes:
 
 * Show the main toolbar by default

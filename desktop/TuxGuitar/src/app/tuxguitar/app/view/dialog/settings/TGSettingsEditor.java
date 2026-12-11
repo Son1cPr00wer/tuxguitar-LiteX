@@ -12,7 +12,6 @@ import app.tuxguitar.app.view.component.tab.TablatureEditor;
 import app.tuxguitar.app.view.controller.TGViewContext;
 import app.tuxguitar.app.view.dialog.settings.items.LanguageOption;
 import app.tuxguitar.app.view.dialog.settings.items.MainOption;
-import app.tuxguitar.app.view.dialog.settings.items.SkinOption;
 import app.tuxguitar.app.view.dialog.settings.items.SoundOption;
 import app.tuxguitar.app.view.dialog.settings.items.StylesOption;
 import app.tuxguitar.app.view.dialog.settings.items.TGSettingsOption;
@@ -127,7 +126,6 @@ public class TGSettingsEditor{
 		this.options.add(new MainOption(this, toolBar, parent));
 		this.options.add(new StylesOption(this, toolBar, parent));
 		this.options.add(new LanguageOption(this, toolBar, parent));
-		this.options.add(new SkinOption(this, toolBar, parent));
 		this.options.add(new SoundOption(this, toolBar, parent));
 
 		for(TGSettingsOption option : this.options) {
