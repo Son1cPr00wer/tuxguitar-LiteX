@@ -2,7 +2,7 @@
 # The bundle is cross-compiled on Ubuntu with MinGW-w64, as described in INSTALL.md.
 # Pushing a tag v* also publishes a GitHub Release with the cleaned portable archive.
 #
-# Artifact name: tuxguitar-LiteX-0.0.2f-windows-x86_64.zip
+# Artifact name: tuxguitar-LiteX-0.0.3d-windows-x86_64.zip
 
 name: Windows Build (SWT x86_64)
 
@@ -21,8 +21,8 @@ env:
   SWT_VERSION: "4.37"
   SWT_DROP: "R-4.37-202509050730"
   BUILD_DIR: desktop/build-scripts/tuxguitar-windows-swt-x86_64
-  POM_VERSION: "0.02f-SNAPSHOT"
-  RELEASE_VERSION: "0.0.2f"
+  POM_VERSION: "0.03d-SNAPSHOT"
+  RELEASE_VERSION: "0.0.3d"
 
 jobs:
   build-windows:
