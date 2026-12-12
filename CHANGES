@@ -19,6 +19,7 @@ TuxGuitar LiteX 0.0.4b (2026-12-12) changes:
   maintainer to the authors
 * Remove duplicated MIDI output ports: the redundant Java Sound port provider is
   disabled, so WinMM and TuxGuitar Synthesizer remain
+* New application icon and splash screen
 
 TuxGuitar LiteX 0.0.3d (2026-11-27) changes:
 
