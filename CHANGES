@@ -1,46 +1,20 @@
-TuxGuitar LiteX 0.0.3d (2026-11-27) changes:
+TuxGuitar LiteX 0.0.4b (2026-12-12) changes:
 
-* Draw the staff in "page format" mode as a sheet, similar to GP5: always
-  centered and 42% of the current screen width
-* Fix the staff drawn over the sheet outline while scrolling
-* Remove Gervill from the "MIDI port" menu and restore TuxGuitar Synthesizer
-* Fix TuxGuitar Synthesizer by restoring the original gervill plugin instead of
-  the custom TGSynthSoftwareProcessor
-* Main toolbar: add a separator after view.zoom.in, remove the separators before
-  transport.first and after toolbar.timeCounter
-* Remove the "Skins" section from the settings
-* Add marker text on the bottom panel, using the same color and font as the
-  staff markers
-* "Support the project" menu item opens https://donate.stream/son1cpr00wer
-* Remove unnecessary Android files and references (android modules, fastlane
-  metadata, Android CI workflow, docs and help): the fork targets Windows only
-
-TuxGuitar LiteX 0.0.2f (2026-12-09) changes:
-
-* Show the main toolbar by default
-* Remove the instrument volume panel
-* Extend the track panel to the full window width and add a volume slider column
-* Fix volume and balance sliders
-* "Support the project" menu item opens https://donate.stream/son1cpr00wer
-* Remove unnecessary Android files and references (android modules, fastlane
-  metadata, Android CI workflow, docs and help): the fork targets Windows only
-
-TuxGuitar LiteX 0.0.2d (2026-12-08) changes:
-
-* Set defaults: note font DejaVu Sans Condensed 9.0 and text font DejaVu Sans
-  Condensed 8.0
-* Set default color of the played note to #00FF00 and of the selection to
-  #7498D0
-* Keep only the Breeze skin, remove all other skins
-* Hide the score and the track editing panels
-* Change order and content of the main toolbar
-* Wrap main toolbar items when the window is narrowed
-* Remove plugins: System tray (tray-swt), FTP for Collection Browser, Debug
-  helper, FluidSynth output, Jack Audio Connection Kit output, TuxGuitar
-  Synthesizer - Gervill extension
-* "Support the project" menu item opens https://donate.stream/son1cpr00wer
-* Remove unnecessary Android files and references (android modules, fastlane
-  metadata, Android CI workflow, docs and help): the fork targets Windows only
+* Add "Fill with note" (Ctrl+Right) to fill the current measure with the note at
+  the cursor
+* Add "Fill with chord" (Ctrl+Shift+Right) to fill the current measure with the
+  chord at the cursor
+* Add "Raise measure an octave" (Alt+Up) and "Lower measure an octave" (Alt+Down)
+* Add the new shortcuts to the shortcut editor and translate the new features
+* Fretboard: show the hovered note (e.g. E2, F3) in a field right of the "Scale"
+  button
+* Fretboard: "Display note text" now includes the octave
+* Fretboard: the note field next to the "Scale" button now has the same border as
+  the button and shows "Note" when the pointer is not over the fretboard
+* Settings, "Styles" section: add fretboard colors for notes, frets and the
+  fretboard background
+* Settings, "Styles" section: allow a JPG or PNG image as the fretboard
+  background (tiled when smaller than the fretboard, cropped when larger)
 
 TuxGuitar 2.1.1 (2026-10-23) changes:
 
