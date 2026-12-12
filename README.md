@@ -8,7 +8,7 @@ TuxGuitar is an open source multitrack tablature editor and player written in Ja
 
 The official website for TuxGuitar is https://www.tuxguitar.app/.
 
-You can find ready to use installation packages for Linux, Windows, macOS, FreeBSD and Android here: [releases](https://github.com/helge17/tuxguitar/releases/).
+You can find ready to use installation packages for Linux, Windows, macOS and FreeBSD here: [releases](https://github.com/helge17/tuxguitar/releases/).
 
 Please download TuxGuitar only from the website or the GitHub link provided above.
 

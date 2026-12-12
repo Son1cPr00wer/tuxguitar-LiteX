@@ -10,8 +10,6 @@ LOGO=$THIS_DIR/tuxguitar_v2_logo_512x512.svg
 
 # Logo
 
-inkscape $LOGO   --export-filename=$TG_DIR/fastlane/metadata/android/en-US/images/icon.png
-
 inkscape $LOGO   --export-filename=$TG_DIR/website/logo.png                                                                               --export-background-opacity=0 --export-width=155 --export-height=155
 
 inkscape $LOGO   --export-filename=$TG_DIR/desktop/TuxGuitar/src-skins/Breeze/TuxGuitar/icon.png                                          --export-background-opacity=0 --export-width=96  --export-height=96
@@ -27,11 +25,6 @@ inkscape --export-filename=- --export-type=png --export-background-opacity=0 --e
   convert - -alpha on -define icon:auto-resize="96,64,48,32,24,16" $TG_DIR/desktop/build-scripts/common-resources/common-windows-installer-icons/TG_icon_uninstall.ico
 
 inkscape $LOGO   --export-filename=$TG_DIR/desktop/build-scripts/common-resources/common-windows-installer-icons/TG_logo_48x48.png        --export-background-opacity=0 --export-width=48  --export-height=48
-
-inkscape $LOGO   --export-filename=$TG_DIR/android/TuxGuitar-android/res/drawable-hdpi/ic_launcher.png                                    --export-background-opacity=0 --export-width=72  --export-height=72
-inkscape $LOGO   --export-filename=$TG_DIR/android/TuxGuitar-android/res/drawable-mdpi/ic_launcher.png                                    --export-background-opacity=0 --export-width=48  --export-height=48
-inkscape $LOGO   --export-filename=$TG_DIR/android/TuxGuitar-android/res/drawable-xhdpi/ic_launcher.png                                   --export-background-opacity=0 --export-width=96  --export-height=96
-inkscape $LOGO   --export-filename=$TG_DIR/android/TuxGuitar-android/res/drawable-xxhdpi/ic_launcher.png                                  --export-background-opacity=0 --export-width=144 --export-height=144
 
 TMPDIR=$(mktemp --directory --suffix -macos)
 inkscape $LOGO   --export-filename=$TMPDIR/icon_320x320.png                                                                               --export-background-opacity=0 --export-width=320  --export-height=320

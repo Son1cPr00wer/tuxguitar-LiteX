@@ -15,12 +15,12 @@ A finales de 2022, los antiguos sitios web de TuxGuitar desaparecieron y el desa
 Descarga
 ==============================================================
 
-Ofrecemos paquetes de instalación listos para usar para Linux, Windows, macOS, FreeBSD y Android:
+Ofrecemos paquetes de instalación listos para usar para Linux, Windows, macOS y FreeBSD:
 
 * **<script>document.write("[Última versión estable "+tg_stable+"](https://github.com/helge17/tuxguitar/releases/tag/"+tg_stable+")");</script>**
 * [Versiones de desarrollo y lanzamientos anteriores](https://github.com/helge17/tuxguitar/releases)
 
-**Aviso de seguridad:** Los paquetes disponibles aquí no están firmados oficialmente. Para instalarlos, debes desactivar temporalmente la verificación de firmas digitales de tu sistema operativo (lo que se denomina «desactivar Gatekeeper» en macOS, «permitir la instalación desde fuentes desconocidas» en Windows y «Sideloading» en Android).
+**Aviso de seguridad:** Los paquetes disponibles aquí no están firmados oficialmente. Para instalarlos, debes desactivar temporalmente la verificación de firmas digitales de tu sistema operativo (lo que se denomina «desactivar Gatekeeper» en macOS, «permitir la instalación desde fuentes desconocidas» en Windows).
 
 **Atención:** Las versiones 2.0.0 y posteriores de TuxGuitar utilizan un **nuevo formato de archivo** que no puede ser leído por versiones anteriores. Aún así, puedes exportar tus tablaturas en el formato antiguo para poder abrirlas con versiones más viejas de TuxGuitar.
 

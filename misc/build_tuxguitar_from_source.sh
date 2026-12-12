@@ -39,7 +39,7 @@ function usage {
   echo "#"
   echo "# TuxGuitar build script for https://github.com/helge17/tuxguitar"
   echo "#"
-  echo "# I use this script to build TuxGuitar for Linux, Windows and Android on Debian 12 (Bookworm)"
+  echo "# I use this script to build TuxGuitar for Linux and Windows on Debian 12 (Bookworm)"
   echo "# and on FreeBSD and macOS."
   echo "#"
   echo "# The script heavily depends on my build environment, so examine it carefully and modify it to"
@@ -51,7 +51,6 @@ function usage {
   echo "#"
   echo "# -l      Build for Linux"
   echo "# -w      Build for Windows"
-  echo "# -a      Build for Android"
   echo "# -m      Build for macOS"
   echo "# -b      Build for FreeBSD"
   echo "# -A      Build for all OS"
@@ -59,13 +58,13 @@ function usage {
   echo "# -r <r>  Set the build version to <r>"
   echo "# -h      Show this help"
   echo "#"
-  echo "# -l, -w and -a build TuxGuitar for Linux/Windows/Android on the local Linux (Debian) system."
+  echo "# -l and -w build TuxGuitar for Linux/Windows on the local Linux (Debian) system."
   echo "#"
   echo "# -m, -b: When started on Linux, the script connects to a remote macOS/FreeBSD system to"
   echo "#         build TuxGuitar. When started on macOS/FreeBSD, TuxGuitar is built on the local"
   echo "#         system."
   echo "#"
-  echo "# -A: Same as -lwamb"
+  echo "# -A: Same as -lwmb"
   echo "#"
   echo "# -g, -G create a new GitHub release and upload the builds (from Linux only)."
   echo "#        -g keeps the release in draft status after the upload. The draft won't be seen by the"
@@ -96,18 +95,16 @@ function usage {
 }
 
 # Parse command line options
-while getopts "lwambAgGhr:" CMDopt; do
+while getopts "lwmbAgGhr:" CMDopt; do
   case $CMDopt in
     l) build_linux=1;;
     w) build_windows=1;;
     m) build_macos=1;;
     b) build_bsd=1;;
-    a) build_android=1;;
     A) build_linux=1
        build_windows=1
        build_macos=1
        build_bsd=1
-       build_android=1
        ;;
     g) copy_to_github=1;;
     G) copy_to_github=1
@@ -149,48 +146,9 @@ function release_checks_before_prepare_source {
     echo -e "found:"
     head -1 CHANGES
     echo -e "# OK.\n"
-    A_VC=${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}00
   else
     echo -e "first line not matching \"TuxGuitar $TGVERSION (YYYY-MM-DD) changes:\":"
     head -1 CHANGES
-    abort_build
-  fi
-
-  echo -n "# Check if Android versionCode matches the CHANGES date $A_VC ... "
-  if [ "$(grep "^\s*versionCode $A_VC$" android/build-scripts/tuxguitar-android/apk/build.gradle | wc -l)" -eq 1 ]; then
-    echo -e "found:"
-    grep "^\s*versionCode $A_VC$" android/build-scripts/tuxguitar-android/apk/build.gradle
-    echo -e "# OK.\n"
-  else
-    echo -e "not found."
-    abort_build
-  fi
-
-  A_CL_FILE=fastlane/metadata/android/en-US/changelogs/$A_VC.txt
-  echo -n "# Checking Android changelog $A_CL_FILE ... "
-  if [ ! -f $A_CL_FILE ]; then
-    echo "file not found."
-    abort_build
-  fi
-  A_CL1=`head -1 $A_CL_FILE`
-  if [ "$D_CL1" == "$A_CL1" ]; then
-    echo "first line matches the CHANGES file:"
-    echo $D_CL1
-    echo -e "# OK.\n"
-  else
-    echo -e "first line does not match the CHANGES file:\n"
-    echo "CHANGES: $D_CL1"
-    echo "Android: $A_CL1"
-    abort_build
-  fi
-
-  echo -n "# Checking Android versionName \"$TGVERSION\" ... "
-  if [ "$(grep "^\s*versionName \"${TGVERSION//\./\\\.}\"$" android/build-scripts/tuxguitar-android/apk/build.gradle | wc -l)" -eq 1 ]; then
-    echo -e "found:"
-    grep "^\s*versionName \"${TGVERSION//\./\\\.}\"$" android/build-scripts/tuxguitar-android/apk/build.gradle
-    echo -e "# OK.\n"
-  else
-    echo -e "not found."
     abort_build
   fi
 
@@ -235,17 +193,6 @@ function release_checks_before_prepare_source {
     echo -e "none found, OK.\n"
   fi
 
-  echo "# Check for updated Android translations:"
-  $SCRIPT_DIR/messages_desktop_to_android.pl
-  if [ -n "$(git status --ignored=traditional --porcelain)" ]; then
-    echo -e "Android translations have changed:\n"
-    git status --ignored=traditional
-    echo -e "\nPlease commit the new translations."
-    abort_build
-  else
-    echo -e "Android translations are up to date, OK.\n"
-  fi
-
   echo -e "\n### Host: "`hostname -s`" ########### Successfully finished release checks."
 
 }
@@ -270,8 +217,6 @@ echo -en "\n# Change build version from $TGDEVVER to $TGVERSION in config and he
 find . \( -name "*.xml" -or -name "*.properties" -or -name init.js -or -name control -or -name Info.plist -or -name CHANGES \) -and -not -path "./website/*" -and -type f -exec sed -i -e "s/${TGDEVVER//./\\.}/$TGVERSION/g" '{}' \;
 echo -n "in \"Help - About\" dialog ... "
 sed -i -e "s/static final String RELEASE_NAME =.*/static final String RELEASE_NAME = (TGApplication.NAME + \" $TGVERSION\");/" desktop/TuxGuitar/src/app/tuxguitar/app/view/dialog/about/TGAboutDialog.java
-echo -n "for Android ... "
-sed -i -e "s/versionName \".*\"/versionName \"$TGVERSION\"/" android/build-scripts/tuxguitar-android/apk/build.gradle
 echo "OK."
 
 echo $TGVERSION > .build-version
@@ -562,38 +507,6 @@ done
 
 }
 
-function build_tg_for_android {
-
-# Install Android Studio from https://developer.android.com/studio/
-# Android Studio    downloaded to $SW_DIR/android-studio/android-studio-2024.2.1.12-linux.tar.gz    & unpacked to $SW_DIR/android-studio/android-studio-2024.2.1.12-linux/
-# Android SDK Tools downloaded to $SW_DIR/android-studio/commandlinetools-linux-11076708_latest.zip & unpacked to $SW_DIR/android-studio/android-studio-2024.2.1.12-linux/cmdline-tools/latest/
-# Initial setup:
-#   export ANDROID_HOME=$SW_DIR/android-studio/android-studio-2024.2.1.12-linux
-#   cd $ANDROID_HOME/bin && ./studio
-# Agree to all licenses:
-#   yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-# Create signature key:
-#   cd ~/Software/TuxGuitar/
-#   pwgen 12 1 > github_helge17_apk-sign.storepass
-#   $ANDROID_HOME/jre/bin/keytool -genkeypair -keyalg RSA -dname 'CN=helge17' -v -keystore github_helge17_apk-sign.keystore -storepass:file github_helge17_apk-sign.storepass -validity 36500 -alias tuguitar
-
-echo -e "\n### Host: "`hostname -s`" ########### Building Android APK ...\n"
-cd android/build-scripts/tuxguitar-android
-export ANDROID_HOME=$SW_DIR/android-studio/android-studio-2024.2.1.12-linux
-echo -e "\n# Executing gradlew:"
-./gradlew                  # Install the required Gradle version and other stuff into the .gradle/ directory
-echo -e "\n# Executing gradlew assembleRelease:"
-./gradlew assembleRelease  # Build the APK
-cp -a apk/build/outputs/apk/release/tuxguitar-android-$TGVERSION-release-unsigned.apk $DIST_DIR
-cd $DIST_DIR
-cp -a tuxguitar-android-$TGVERSION-release-unsigned.apk tuxguitar-android-$TGVERSION-release-signed.apk
-$ANDROID_HOME/build-tools/30.0.3/apksigner sign --ks-key-alias tuguitar --ks $HOME/Software/TuxGuitar/github_helge17_apk-sign.keystore --ks-pass file:$HOME/Software/TuxGuitar/github_helge17_apk-sign.storepass tuxguitar-android-$TGVERSION-release-signed.apk
-# Install apk on a phone connected via USB
-#$ANDROID_HOME/platform-tools/adb install tuxguitar-android-$TGVERSION-release-signed.apk
-echo -e "\n### Host: "`hostname -s`" ########### Building Android APK done.\n"
-
-}
-
 function copy_to_github {
 
   # To edit the repository on GitHub with the gh command, you have to authenticate first. See 'man gh-auth' for details.
@@ -611,7 +524,7 @@ function copy_to_github {
       REL_NOTES=$'**Warning:** This version of TuxGuitar is our development playground and may not be stable!\n\n'
       RELEASE_TYPE=--prerelease
     fi
-    REL_NOTES=$REL_NOTES$'**Security notice:** The packages available here are not officially signed. To install them, you must temporarily disable the digital signature verification of your operating system (called "disable Gatekeeper" on macOS, "allow installation from unknown sources" on Windows, "Sideloading" on Android).\n\n**Please note:** TuxGuitar versions 2.0.0 and later use a **new file format** which cannot be read by older versions. You can still export your tablatures in the old format so that you can open them with older versions of TuxGuitar.\n\nThe Windows packages include OpenJDK from portableapps.com.\nThe macOS package includes OpenJDK from brew.sh.'
+    REL_NOTES=$REL_NOTES$'**Security notice:** The packages available here are not officially signed. To install them, you must temporarily disable the digital signature verification of your operating system (called "disable Gatekeeper" on macOS, "allow installation from unknown sources" on Windows).\n\n**Please note:** TuxGuitar versions 2.0.0 and later use a **new file format** which cannot be read by older versions. You can still export your tablatures in the old format so that you can open them with older versions of TuxGuitar.\n\nThe Windows packages include OpenJDK from portableapps.com.\nThe macOS package includes OpenJDK from brew.sh.'
     gh release create --target $GIT_BRANCH $RELEASE_TYPE --draft --title $TGVERSION --notes "$REL_NOTES" $TGVERSION
     # It may take a few sec until the release is ready
     sleep 5
@@ -676,7 +589,6 @@ function copy_to_github {
 [ $build_windows ]  && [ `uname` != Linux ]   && echo -e "\nError: Windows version can only be built on Linux."          && abort_build
 [ $build_macos ]    && [ `uname` == FreeBSD ] && echo -e "\nError: macOS version cannot be built on/from FreeBSD."       && abort_build
 [ $build_bsd ]      && [ `uname` == Darwin ]  && echo -e "\nError: FreeBSD version cannot be built on/from macOS."       && abort_build
-[ $build_android ]  && [ `uname` != Linux ]   && echo -e "\nError: Android version can only be built on Linux."          && abort_build
 [ $copy_to_github ] && [ `uname` != Linux ]   && echo -e "\nError: A new GitHub release can only be created from Linux." && abort_build
 
 mkdir -p $SW_DIR
@@ -735,9 +647,6 @@ if [ $build_windows ]; then
   PA_LINK="https://portableapps.com/redir2/?a=OpenJDKJRE64&s=s&d=pa&f=$PA_JAVA.exe"
   [ `uname` == Linux ] && build_tg_for_windows
 fi
-
-# Android build (local on Linux)
-[ `uname` == Linux ] && [ $build_android ] && build_tg_for_android
 
 # Create a new GitHub release and upload the builds (Linux only)
 [ `uname` == Linux ] && [ $copy_to_github ] && copy_to_github

@@ -1,27 +1,7 @@
 # Setting up a development environment
 
-Instructions to build TuxGuitar from source are detailed in [INSTALL](INSTALL.md). This document suggests methods to configure AndroidStudio and Eclipse IDEs.
+Instructions to build TuxGuitar from source are detailed in [INSTALL](INSTALL.md). This document suggests methods to configure the Eclipse IDE.
 You are of course free to use other IDEs, but we cannot provide support for configuration in this case.
-
-## Android application
-
-This section was updated in September 2025. It describes how to import the TuxGuitar project in Android Studio, in a Linux environment:
-
-- download and install Android Studio. This section was written for Android Studio "Narwhal 3 Feature Drop | 2025.1.3";
-- from Android Studio, open project located here: [android/build-scripts/tuxguitar-android](../android/build-scripts/tuxguitar-android);
-- in menu File -> Settings, select "Build, Execution, Deployment / Build Tools / Gradle". In the field "Gradle JDK", select "jbr-21".
-
-Settings window should look like this:
-
-<img src="images/contribute/android-studio-settings.png" width="50%" alt="Android Studio, Gradle settings">
-
-Then:
-
-- type OK;
-- in menu "File", select "Sync Project with Gradle Files".
-
-Then you should be able to build and run application with dedicated buttons in the toolbar.
-
 
 ## Setup Eclipse IDE
 

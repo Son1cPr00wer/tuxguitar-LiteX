@@ -12,8 +12,8 @@ TuxGuitar LiteX 0.0.3d (2026-11-27) changes:
 * Add marker text on the bottom panel, using the same color and font as the
   staff markers
 * "Support the project" menu item opens https://donate.stream/son1cpr00wer
-* Remove unnecessary Android build files (the android modules, the fastlane
-  metadata and the Android CI workflow): the fork targets Windows only
+* Remove unnecessary Android files and references (android modules, fastlane
+  metadata, Android CI workflow, docs and help): the fork targets Windows only
 
 TuxGuitar LiteX 0.0.2f (2026-12-09) changes:
 
@@ -22,8 +22,8 @@ TuxGuitar LiteX 0.0.2f (2026-12-09) changes:
 * Extend the track panel to the full window width and add a volume slider column
 * Fix volume and balance sliders
 * "Support the project" menu item opens https://donate.stream/son1cpr00wer
-* Remove unnecessary Android build files (the android modules, the fastlane
-  metadata and the Android CI workflow): the fork targets Windows only
+* Remove unnecessary Android files and references (android modules, fastlane
+  metadata, Android CI workflow, docs and help): the fork targets Windows only
 
 TuxGuitar LiteX 0.0.2d (2026-12-08) changes:
 
@@ -39,8 +39,8 @@ TuxGuitar LiteX 0.0.2d (2026-12-08) changes:
   helper, FluidSynth output, Jack Audio Connection Kit output, TuxGuitar
   Synthesizer - Gervill extension
 * "Support the project" menu item opens https://donate.stream/son1cpr00wer
-* Remove unnecessary Android build files (the android modules, the fastlane
-  metadata and the Android CI workflow): the fork targets Windows only
+* Remove unnecessary Android files and references (android modules, fastlane
+  metadata, Android CI workflow, docs and help): the fork targets Windows only
 
 TuxGuitar 2.1.1 (2026-10-23) changes:
 

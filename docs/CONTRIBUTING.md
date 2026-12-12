@@ -17,11 +17,9 @@ TuxGuitar is available in many languages, but yours may be missing. We also regu
 
 Translation files are available:
 
-- [here](https://github.com/helge17/tuxguitar/tree/master/common/resources/lang) for the main application (desktop and Android);
+- [here](https://github.com/helge17/tuxguitar/tree/master/common/resources/lang) for the main application (desktop);
 - [here](https://github.com/helge17/tuxguitar/tree/master/desktop/TuxGuitar-cocoa-integration-swt/share/lang) for the macOS specific translations;
 - there for plugins: [tuner](https://github.com/helge17/tuxguitar/tree/master/desktop/TuxGuitar-tuner/share/lang), [batch file converter](https://github.com/helge17/tuxguitar/tree/master/desktop/TuxGuitar-converter/share/lang), [jack](https://github.com/helge17/tuxguitar/tree/master/desktop/TuxGuitar-jack/share/lang) and [pdf export](https://github.com/helge17/tuxguitar/tree/master/desktop/TuxGuitar-pdf-ui/share/lang).
-
-Other translation files specific to Android are present, these are derived from the files above.
 
 The easiest way to update one translation is probably to open the English "messages.properties" file and the corresponding file for your language side by side. Those files can be edited with any standard text editor. Every line starting with a "#" character will be ignored and the corresponding message will be displayed in English. To translate a string: add the translated text after the "=" sign, remove the leading "# " and you're done.
 
@@ -31,11 +29,10 @@ For small fixes you can as well drop an updated (zipped) file in a [discussion](
 
 ## Contributing code
 
-TuxGuitar provides Android and desktop applications:
+TuxGuitar provides a desktop application:
 
-- files specific to Android application are located in the [android](https://github.com/helge17/tuxguitar/tree/master/android) folder;
-- files specific to desktop applications are located in the [desktop](https://github.com/helge17/tuxguitar/tree/master/desktop) folder;
-- files common to Android and desktop applications are located in the [common](https://github.com/helge17/tuxguitar/tree/master/common) folder.
+- files specific to the desktop application are located in the [desktop](https://github.com/helge17/tuxguitar/tree/master/desktop) folder;
+- files common to the desktop modules are located in the [common](https://github.com/helge17/tuxguitar/tree/master/common) folder.
 
 Desktop application is available in different flavors:
 

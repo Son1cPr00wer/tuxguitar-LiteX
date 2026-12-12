@@ -18,8 +18,9 @@
   стане
 
 **Сборка**
-- Удалены лишние файлы сборки под Android (модули `android/`, метаданные
-  `fastlane/`, CI-workflow `android-gradle.yml`): форк ориентирован на Windows
+- Удалены лишние файлы и упоминания Android (модули `android/`, метаданные
+  `fastlane/`, CI-workflow `android-gradle.yml`, документация и справка):
+  форк ориентирован на Windows
 
 **Ссылки**
 - Пункт «Поддержать проект» ведёт на https://donate.stream/son1cpr00wer

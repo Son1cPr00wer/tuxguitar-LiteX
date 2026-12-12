@@ -1,6 +1,6 @@
 package app.tuxguitar.util;
 
-// stores translated messages for modules common to desktop and Android apps
+// stores translated messages for modules common to the desktop app
 
 import java.util.ArrayList;
 import java.util.List;
