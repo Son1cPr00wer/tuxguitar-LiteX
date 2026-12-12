@@ -37,8 +37,6 @@ jobs:
           # keeps the bundle identical to a Linux checkout. On Linux the links are
           # resolved by git itself and this step does nothing.
           links="common/resources/demo-songs/tuxguitar.tg
-          desktop/TuxGuitar/dist/about_authors.dist
-          desktop/TuxGuitar/dist/about_license.dist
           docs/AUTHORS
           docs/CHANGES
           docs/INSTALL.md
