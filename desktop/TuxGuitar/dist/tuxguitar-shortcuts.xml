@@ -46,9 +46,11 @@
 	<shortcut keys="Alt Shift Right" action="action.marker.go-last"/>
 	<shortcut keys="Alt Shift Left" action="action.marker.go-first"/>
 	<shortcut keys="Ctrl Shift Left" action="action.measure.go-first"/>
-	<shortcut keys="Ctrl Shift Right" action="action.measure.go-last"/>
-	<shortcut keys="Ctrl Right" action="action.measure.go-next"/>
+	<shortcut keys="Ctrl Shift Right" action="action.measure.fill-with-chord"/>
+	<shortcut keys="Ctrl Right" action="action.measure.fill-with-note"/>
 	<shortcut keys="Ctrl Left" action="action.measure.go-previous"/>
+	<shortcut keys="Alt Up" action="action.measure.transpose-octave-up"/>
+	<shortcut keys="Alt Down" action="action.measure.transpose-octave-down"/>
 	<shortcut keys="*" action="action.note.duration.change-dotted"/>
 	<shortcut keys="/" action="action.note.duration.change-division-type"/>
 	<shortcut keys="b" action="action.gui.open-bend-dialog"/>

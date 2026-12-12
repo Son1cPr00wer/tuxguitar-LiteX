@@ -13,7 +13,11 @@ import app.tuxguitar.app.action.impl.measure.TGOpenMeasureRemoveDialogAction;
 import app.tuxguitar.app.action.impl.measure.TGToggleLineBreakAction;
 import app.tuxguitar.app.system.icons.TGIconManager;
 import app.tuxguitar.app.view.menu.TGMenuItem;
+import app.tuxguitar.editor.action.measure.TGFillMeasureWithChordAction;
+import app.tuxguitar.editor.action.measure.TGFillMeasureWithNoteAction;
 import app.tuxguitar.editor.action.measure.TGRemoveUnusedVoiceAction;
+import app.tuxguitar.editor.action.measure.TGTransposeMeasureOctaveDownAction;
+import app.tuxguitar.editor.action.measure.TGTransposeMeasureOctaveUpAction;
 import app.tuxguitar.editor.clipboard.TGClipboard;
 import app.tuxguitar.graphics.control.TGMeasureImpl;
 import app.tuxguitar.ui.menu.UIMenu;
@@ -35,6 +39,10 @@ public class MeasureMenuItem extends TGMenuItem {
 	private UIMenuActionItem copyMeasure;
 	private UIMenuActionItem pasteMeasure;
 	private UIMenuActionItem removeVoice;
+	private UIMenuActionItem fillWithNote;
+	private UIMenuActionItem fillWithChord;
+	private UIMenuActionItem transposeOctaveUp;
+	private UIMenuActionItem transposeOctaveDown;
 
 	public MeasureMenuItem(UIMenu parent) {
 		this.measureMenuItem = parent.createSubMenuItem();
@@ -97,6 +105,25 @@ public class MeasureMenuItem extends TGMenuItem {
 		this.removeVoice = this.measureMenuItem.getMenu().createActionItem();
 		this.removeVoice.addSelectionListener(this.createActionProcessor(TGRemoveUnusedVoiceAction.NAME));
 
+		//--SEPARATOR--
+		this.measureMenuItem.getMenu().createSeparator();
+
+		//--FILL WITH NOTE--
+		this.fillWithNote = this.measureMenuItem.getMenu().createActionItem();
+		this.fillWithNote.addSelectionListener(this.createActionProcessor(TGFillMeasureWithNoteAction.NAME));
+
+		//--FILL WITH CHORD--
+		this.fillWithChord = this.measureMenuItem.getMenu().createActionItem();
+		this.fillWithChord.addSelectionListener(this.createActionProcessor(TGFillMeasureWithChordAction.NAME));
+
+		//--TRANSPOSE OCTAVE UP--
+		this.transposeOctaveUp = this.measureMenuItem.getMenu().createActionItem();
+		this.transposeOctaveUp.addSelectionListener(this.createActionProcessor(TGTransposeMeasureOctaveUpAction.NAME));
+
+		//--TRANSPOSE OCTAVE DOWN--
+		this.transposeOctaveDown = this.measureMenuItem.getMenu().createActionItem();
+		this.transposeOctaveDown.addSelectionListener(this.createActionProcessor(TGTransposeMeasureOctaveDownAction.NAME));
+
 		this.loadIcons();
 		this.loadProperties();
 	}
@@ -118,6 +145,10 @@ public class MeasureMenuItem extends TGMenuItem {
 		this.copyMeasure.setEnabled(!running);
 		this.pasteMeasure.setEnabled(!running && TGClipboard.getInstance(findContext()).getSegment() != null);
 		this.removeVoice.setEnabled(!running);
+		this.fillWithNote.setEnabled(!running);
+		this.fillWithChord.setEnabled(!running);
+		this.transposeOctaveUp.setEnabled(!running);
+		this.transposeOctaveDown.setEnabled(!running);
 	}
 
 	public void loadProperties(){
@@ -133,6 +164,10 @@ public class MeasureMenuItem extends TGMenuItem {
 		setMenuItemTextAndAccelerator(this.copyMeasure, "measure.copy", TGOpenMeasureCopyDialogAction.NAME);
 		setMenuItemTextAndAccelerator(this.pasteMeasure, "measure.paste", TGOpenMeasurePasteDialogAction.NAME);
 		setMenuItemTextAndAccelerator(this.removeVoice, "measure.voice.remove-unused", TGRemoveUnusedVoiceAction.NAME);
+		setMenuItemTextAndAccelerator(this.fillWithNote, "measure.fill-with-note", TGFillMeasureWithNoteAction.NAME);
+		setMenuItemTextAndAccelerator(this.fillWithChord, "measure.fill-with-chord", TGFillMeasureWithChordAction.NAME);
+		setMenuItemTextAndAccelerator(this.transposeOctaveUp, "measure.transpose-octave-up", TGTransposeMeasureOctaveUpAction.NAME);
+		setMenuItemTextAndAccelerator(this.transposeOctaveDown, "measure.transpose-octave-down", TGTransposeMeasureOctaveDownAction.NAME);
 	}
 
 	public void loadIcons(){

@@ -115,6 +115,12 @@ public class TGFretBoardEditor implements TGEventListener{
 		}
 	}
 
+	public void reloadFromConfig(){
+		if( getFretBoard() != null && !getFretBoard().isDisposed() ){
+			getFretBoard().reloadFromConfig();
+		}
+	}
+
 	public void showExternalBeat(TGBeat beat) {
 		if(getFretBoard() != null && !getFretBoard().isDisposed()){
 			getFretBoard().setExternalBeat(beat);

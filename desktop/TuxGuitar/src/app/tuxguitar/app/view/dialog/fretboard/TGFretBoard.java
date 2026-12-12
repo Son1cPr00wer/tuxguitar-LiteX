@@ -1,5 +1,8 @@
 package app.tuxguitar.app.view.dialog.fretboard;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.util.Iterator;
 
 import app.tuxguitar.app.TuxGuitar;
@@ -33,6 +36,8 @@ import app.tuxguitar.song.models.TGTrack;
 import app.tuxguitar.song.models.TGVoice;
 import app.tuxguitar.ui.UIFactory;
 import app.tuxguitar.ui.event.UIMouseEvent;
+import app.tuxguitar.ui.event.UIMouseExitListener;
+import app.tuxguitar.ui.event.UIMouseMoveListener;
 import app.tuxguitar.ui.event.UIMouseUpListener;
 import app.tuxguitar.ui.event.UISelectionEvent;
 import app.tuxguitar.ui.event.UISelectionListener;
@@ -71,6 +76,10 @@ public class TGFretBoard {
 	private UIPanel toolComposite;
 	private UIImageView durationLabel;
 	private UILabel scaleName;
+	private UILabel hoverNoteLabel;
+	private UIPanel hoverNotePanel;
+	private String hoverNoteText;
+	private String hoverNotePlaceholder;
 	private UIButton scale;
 	private UIButton goLeft;
 	private UIButton goRight;
@@ -80,6 +89,8 @@ public class TGFretBoard {
 	private UIButton smaller;
 	private UIButton bigger;
 	private UIImage fretBoard;
+	private UIImage backgroundImage;
+	private String backgroundImageKey;
 	private TGBeat beat;
 	private TGBeat externalBeat;
 	private int[] frets;
@@ -177,6 +188,20 @@ public class TGFretBoard {
 		this.scale.addSelectionListener(new TGActionProcessorListener(this.context, TGOpenScaleDialogAction.NAME));
 		this.createToolItemLayout(this.scale, ++column);
 
+		// hovered note
+		this.hoverNotePanel = uiFactory.createPanel(this.toolComposite, true);
+		this.hoverNotePanel.setLayout(new UITableLayout(0f));
+		this.hoverNoteLabel = uiFactory.createLabel(this.hoverNotePanel);
+		this.hoverNotePlaceholder = TuxGuitar.getProperty("fretboard.note");
+		this.hoverNoteText = this.hoverNotePlaceholder;
+		this.hoverNoteLabel.setText(this.hoverNoteText);
+		UITableLayout hoverNoteLayout = (UITableLayout) this.hoverNotePanel.getLayout();
+		hoverNoteLayout.set(this.hoverNoteLabel, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, true, false);
+		hoverNoteLayout.set(this.hoverNoteLabel, UITableLayout.MARGIN_LEFT, 6f);
+		UITableLayout toolCompositeLayout = (UITableLayout) this.toolComposite.getLayout();
+		toolCompositeLayout.set(this.hoverNotePanel, 1, ++column, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, false, true);
+		toolCompositeLayout.set(this.hoverNotePanel, UITableLayout.PACKED_WIDTH, 44f);
+
 		// scale name
 		this.scaleName = uiFactory.createLabel(this.toolComposite);
 		this.createToolItemLayout(this.scaleName, ++column, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, false);
@@ -260,6 +285,16 @@ public class TGFretBoard {
 		this.fretBoardComposite = getUIFactory().createCanvas(this.control, false);
 		this.fretBoardComposite.setBgColor(this.config.getColorBackground());
 		this.fretBoardComposite.addMouseUpListener(new TGFretBoardMouseListener(this.context));
+		this.fretBoardComposite.addMouseMoveListener(new UIMouseMoveListener() {
+			public void onMouseMove(UIMouseEvent event) {
+				TGFretBoard.this.updateHoverNote(event.getPosition().getX(), event.getPosition().getY());
+			}
+		});
+		this.fretBoardComposite.addMouseExitListener(new UIMouseExitListener() {
+			public void onMouseExit(UIMouseEvent event) {
+				TGFretBoard.this.setHoverNote(null);
+			}
+		});
 		this.fretBoardComposite.addPaintListener(new TGBufferedPainterListenerLocked(this.context, new TGFretBoardPainterListener()));
 	}
 
@@ -372,22 +407,18 @@ public class TGFretBoard {
 			UIPainter painterBuffer = this.fretBoard.createPainter();
 
 			//fondo
-			painterBuffer.setBackground(this.config.getColorBackground());
-			painterBuffer.initPath(UIPainter.PATH_FILL);
-			painterBuffer.addRectangle(area.getX(), area.getY(), area.getWidth(), area.getHeight());
-			painterBuffer.closePath();
+			paintBackground(painterBuffer, this.fretBoard.getWidth(), this.fretBoard.getHeight());
 
 
 			// pinto las cegillas
-			TGIconManager iconManager = TGIconManager.getInstance(this.context);
-			UIImage fretImage = iconManager.getFretboardFret();
-			UIImage firstFretImage = iconManager.getFretboardFirstFret();
+			float fretTop = this.strings[0] - 5;
+			float fretBottom = this.strings[this.strings.length - 1] + 5;
 
-			painterBuffer.drawImage(firstFretImage, 0, 0, firstFretImage.getWidth(), firstFretImage.getHeight(), this.frets[0] - 5,this.strings[0] - 5, firstFretImage.getWidth(),this.strings[this.strings.length - 1] );
+			paintFretLine(painterBuffer, this.frets[0] - 5, 5f, fretTop, fretBottom);
 
 			paintFretPoints(painterBuffer,0);
 			for (int i = 1; i < this.frets.length; i++) {
-				painterBuffer.drawImage(fretImage, 0, 0, fretImage.getWidth(), fretImage.getHeight(), this.frets[i], this.strings[0] - 5,fretImage.getWidth(),this.strings[this.strings.length - 1] );
+				paintFretLine(painterBuffer, this.frets[i], 2f, fretTop, fretBottom);
 				paintFretPoints(painterBuffer, i);
 			}
 
@@ -436,6 +467,79 @@ public class TGFretBoard {
 			}
 			painter.setLineWidth(1);
 		}
+	}
+
+	private void paintBackground(UIPainter painter, float width, float height) {
+		UIImage image = getBackgroundImage();
+		if( image != null && !image.isDisposed() ){
+			float imageWidth = image.getWidth();
+			float imageHeight = image.getHeight();
+			if( imageWidth > 0 && imageHeight > 0 ){
+				for (float y = 0; y < height; y += imageHeight) {
+					float h = Math.min(imageHeight, height - y);
+					for (float x = 0; x < width; x += imageWidth) {
+						float w = Math.min(imageWidth, width - x);
+						painter.drawImage(image, 0f, 0f, w, h, x, y, w, h);
+						if( w < imageWidth ){
+							break;
+						}
+					}
+					if( h < imageHeight ){
+						break;
+					}
+				}
+				return;
+			}
+		}
+		painter.setBackground(this.config.getColorBackground());
+		painter.initPath(UIPainter.PATH_FILL);
+		painter.addRectangle(0f, 0f, width, height);
+		painter.closePath();
+	}
+
+	private void paintFretLine(UIPainter painter, float x, float width, float y1, float y2) {
+		painter.setForeground(this.config.getColorFret());
+		painter.setLineWidth(width);
+		painter.setAntialias(false);
+		painter.initPath();
+		painter.moveTo(x + (width / 2f), y1);
+		painter.lineTo(x + (width / 2f), y2);
+		painter.closePath();
+		painter.setLineWidth(1);
+	}
+
+	private UIImage getBackgroundImage() {
+		String path = this.config.getBackgroundImagePath();
+		if( path == null || path.trim().length() == 0 ){
+			disposeBackgroundImage();
+			return null;
+		}
+		if( this.backgroundImage != null && !this.backgroundImage.isDisposed() && path.equals(this.backgroundImageKey) ){
+			return this.backgroundImage;
+		}
+		disposeBackgroundImage();
+		InputStream inputStream = null;
+		try {
+			inputStream = new FileInputStream(new File(path));
+			this.backgroundImage = getUIFactory().createImage(inputStream);
+			this.backgroundImageKey = path;
+		} catch (Throwable e) {
+			this.backgroundImage = null;
+			this.backgroundImageKey = null;
+		} finally {
+			if( inputStream != null ){
+				try { inputStream.close(); } catch (Throwable e) {}
+			}
+		}
+		return this.backgroundImage;
+	}
+
+	private void disposeBackgroundImage() {
+		if( this.backgroundImage != null && !this.backgroundImage.isDisposed() ){
+			this.backgroundImage.dispose();
+		}
+		this.backgroundImage = null;
+		this.backgroundImageKey = null;
 	}
 
 	private void paintScale(UIPainter painter) {
@@ -495,7 +599,7 @@ public class TGFretBoard {
 
 						if( (this.config.getStyle() & TGFretBoardConfig.DISPLAY_TEXT_NOTE) != 0 ){
 							int realValue = track.getString(note.getString()).getValue() + note.getValue();
-							paintKeyText(painter,this.config.getColorNoteText(), this.config.getColorNote(), x, y, TGMusicKeyUtils.noteName(realValue, keySignature, note.isAltEnharmonic()));
+							paintKeyText(painter,this.config.getColorNoteText(), this.config.getColorNote(), x, y, getNoteFullName(realValue, keySignature, note.isAltEnharmonic()));
 						}
 						else{
 							paintKeyOval(painter,this.config.getColorNote(), x, y);
@@ -556,6 +660,54 @@ public class TGFretBoard {
 		TGActionProcessor tgActionProcessor = new TGActionProcessor(this.context, TGMoveToAction.NAME);
 		tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, getTrack().getString(number));
 		tgActionProcessor.process();
+	}
+
+	private String getNoteFullName(int midiNote, int keySignature, boolean altEnharmonic) {
+		String noteName = TGMusicKeyUtils.noteName(midiNote, keySignature, altEnharmonic);
+		if( noteName == null ){
+			return "";
+		}
+		return noteName + String.valueOf(TGMusicKeyUtils.noteOctave(midiNote, keySignature, altEnharmonic));
+	}
+
+	private void updateHoverNote(float x, float y) {
+		if( this.frets == null || this.strings == null || this.frets.length == 0 || this.strings.length == 0 ){
+			this.setHoverNote(null);
+			return;
+		}
+		TGTrack track = this.getTrack();
+		if( track == null || track.isPercussion() ){
+			this.setHoverNote(null);
+			return;
+		}
+		if( x < (Math.min(this.frets[0], this.frets[this.frets.length - 1]) - 10f) || x > (Math.max(this.frets[0], this.frets[this.frets.length - 1]) + 10f) ||
+			y < (this.strings[0] - this.stringSpacing) || y > (this.strings[this.strings.length - 1] + this.stringSpacing) ){
+			this.setHoverNote(null);
+			return;
+		}
+		int fretIndex = this.getFretIndex( x );
+		int stringIndex = this.getStringIndex( y );
+		if( fretIndex < 0 || stringIndex < 0 || (stringIndex + 1) > track.stringCount() ){
+			this.setHoverNote(null);
+			return;
+		}
+		TGString string = track.getString( stringIndex + 1 );
+		if( string == null ){
+			this.setHoverNote(null);
+			return;
+		}
+		this.setHoverNote( TGMusicKeyUtils.sharpNoteFullName( string.getValue() + fretIndex ) );
+	}
+
+	private void setHoverNote(String text) {
+		String value = ( text != null && text.length() > 0 ? text : this.hoverNotePlaceholder );
+		if( value == null ){
+			value = "";
+		}
+		if( this.hoverNoteLabel != null && !value.equals(this.hoverNoteText) ){
+			this.hoverNoteText = value;
+			this.hoverNoteLabel.setText( value );
+		}
 	}
 
 	private int getStringIndex(float y) {
@@ -701,6 +853,7 @@ public class TGFretBoard {
 	public void dispose(){
 		this.control.dispose();
 		this.disposeFretBoardImage();
+		this.disposeBackgroundImage();
 		this.config.dispose();
 	}
 
@@ -715,6 +868,12 @@ public class TGFretBoard {
 		this.bigger.setToolTipText(TuxGuitar.getProperty("fretboard.bigger"));
 		this.settings.setToolTipText(TuxGuitar.getProperty("settings"));
 		this.scale.setText(TuxGuitar.getProperty("scale"));
+		String oldPlaceholder = this.hoverNotePlaceholder;
+		this.hoverNotePlaceholder = TuxGuitar.getProperty("fretboard.note");
+		if( this.hoverNoteText == null || this.hoverNoteText.length() == 0 || this.hoverNoteText.equals(oldPlaceholder) ){
+			this.hoverNoteText = this.hoverNotePlaceholder;
+			this.hoverNoteLabel.setText(this.hoverNoteText);
+		}
 		this.loadScaleName();
 		this.setChanges(true);
 		this.control.layout();
@@ -761,6 +920,11 @@ public class TGFretBoard {
 	}
 
 	public void reloadFromConfig(){
+		this.config.dispose();
+		this.config.load();
+		this.disposeFretBoardImage();
+		this.disposeBackgroundImage();
+		this.fretBoardComposite.setBgColor(this.config.getColorBackground());
 		this.handSelector.setSelectedItem(new UISelectItem<Integer>(null, this.getDirection(this.config.getDirection())));
 		this.setChanges(true);
 		this.redraw();

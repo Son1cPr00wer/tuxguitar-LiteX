@@ -2,6 +2,7 @@ package app.tuxguitar.app.action.impl.settings;
 
 import app.tuxguitar.action.TGActionContext;
 import app.tuxguitar.app.view.component.tab.TablatureEditor;
+import app.tuxguitar.app.view.dialog.fretboard.TGFretBoardEditor;
 import app.tuxguitar.editor.action.TGActionBase;
 import app.tuxguitar.util.TGContext;
 
@@ -15,5 +16,6 @@ public class TGReloadStylesAction extends TGActionBase {
 
 	protected void processAction(TGActionContext context){
 		TablatureEditor.getInstance(getContext()).getTablature().reloadStyles();
+		TGFretBoardEditor.getInstance(getContext()).reloadFromConfig();
 	}
 }

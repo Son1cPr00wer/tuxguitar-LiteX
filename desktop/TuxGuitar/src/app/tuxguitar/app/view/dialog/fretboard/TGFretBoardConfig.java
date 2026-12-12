@@ -53,11 +53,13 @@ public class TGFretBoardConfig {
 	private UIColor colorString;
 	private UIColor colorFretPoint;
 	private UIColor colorNote;
+	private UIColor colorFret;
 	private UIColor colorScale;
 	private UIColor colorTonic;
 	private UIColor colorNoteText;
 	private UIColor colorScaleText;
 	private UIColor colorTonicText;
+	private String backgroundImagePath;
 
 	public TGFretBoardConfig(TGContext context){
 		this.context = context;
@@ -85,6 +87,14 @@ public class TGFretBoardConfig {
 
 	public UIColor getColorNote() {
 		return this.colorNote;
+	}
+
+	public UIColor getColorFret() {
+		return this.colorFret;
+	}
+
+	public String getBackgroundImagePath() {
+		return this.backgroundImagePath;
 	}
 
 	public UIColor getColorScale() {
@@ -129,6 +139,8 @@ public class TGFretBoardConfig {
 		this.colorString = createColor(factory,config.getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_STRING));
 		this.colorFretPoint = createColor(factory,config.getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_FRET_POINT));
 		this.colorNote = createColor(factory,config.getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_NOTE));
+		this.colorFret = createColor(factory,config.getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_FRET));
+		this.backgroundImagePath = config.getStringValue(TGConfigKeys.FRETBOARD_BACKGROUND_IMAGE, "");
 		this.colorScale = createColor(factory,config.getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_SCALE));
 		this.colorTonic = createColor(factory,config.getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_TONIC));
 		this.colorNoteText = createColor(factory, this.colorForeground(this.colorNote));
@@ -154,6 +166,8 @@ public class TGFretBoardConfig {
 		config.setValue(TGConfigKeys.FRETBOARD_COLOR_STRING,defaults.getValue(TGConfigKeys.FRETBOARD_COLOR_STRING));
 		config.setValue(TGConfigKeys.FRETBOARD_COLOR_FRET_POINT,defaults.getValue(TGConfigKeys.FRETBOARD_COLOR_FRET_POINT));
 		config.setValue(TGConfigKeys.FRETBOARD_COLOR_NOTE,defaults.getValue(TGConfigKeys.FRETBOARD_COLOR_NOTE));
+		config.setValue(TGConfigKeys.FRETBOARD_COLOR_FRET,defaults.getValue(TGConfigKeys.FRETBOARD_COLOR_FRET));
+		config.setValue(TGConfigKeys.FRETBOARD_BACKGROUND_IMAGE,defaults.getValue(TGConfigKeys.FRETBOARD_BACKGROUND_IMAGE));
 		config.setValue(TGConfigKeys.FRETBOARD_COLOR_SCALE,defaults.getValue(TGConfigKeys.FRETBOARD_COLOR_SCALE));
 		config.setValue(TGConfigKeys.FRETBOARD_COLOR_TONIC,defaults.getValue(TGConfigKeys.FRETBOARD_COLOR_TONIC));
 	}
@@ -184,6 +198,7 @@ public class TGFretBoardConfig {
 		this.colorString.dispose();
 		this.colorFretPoint.dispose();
 		this.colorNote.dispose();
+		this.colorFret.dispose();
 		this.colorScale.dispose();
 		this.colorTonic.dispose();
 		this.colorNoteText.dispose();

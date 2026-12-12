@@ -1,11 +1,17 @@
 package app.tuxguitar.app.view.dialog.settings.items;
 
+import java.io.File;
+import java.util.Arrays;
+
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.system.config.TGConfigKeys;
 import app.tuxguitar.app.view.dialog.settings.TGSettingsEditor;
 import app.tuxguitar.ui.UIFactory;
 import app.tuxguitar.ui.chooser.UIColorChooser;
 import app.tuxguitar.ui.chooser.UIColorChooserHandler;
+import app.tuxguitar.ui.chooser.UIFileChooser;
+import app.tuxguitar.ui.chooser.UIFileChooserFormat;
+import app.tuxguitar.ui.chooser.UIFileChooserHandler;
 import app.tuxguitar.ui.chooser.UIFontChooser;
 import app.tuxguitar.ui.chooser.UIFontChooserHandler;
 import app.tuxguitar.ui.event.UIDisposeEvent;
@@ -58,6 +64,13 @@ public class StylesOption extends TGSettingsOption {
 	private UIColorButton selectionColorButton;
 	private UIColorButton linesColorButton;
 
+	private UIColorButton fretboardNoteColorButton;
+	private UIColorButton fretboardFretColorButton;
+	private UIColorButton fretboardBackgroundColorButton;
+	private UIButton fretboardImageButton;
+	private UIButton fretboardImageClearButton;
+	private String fretboardBackgroundImagePath;
+
 	public StylesOption(TGSettingsEditor configEditor, UIToolBar toolBar, UILayoutContainer parent){
 		super(configEditor,toolBar,parent,TuxGuitar.getProperty("settings.config.styles"));
 		this.initialized = false;
@@ -70,6 +83,7 @@ public class StylesOption extends TGSettingsOption {
 		this.printerNoteFontData = new UIFontModel();
 		this.printerTextFontData = new UIFontModel();
 		this.printerLyricFontData = new UIFontModel();
+		this.fretboardBackgroundImagePath = "";
 	}
 
 	public void createOption(){
@@ -119,12 +133,31 @@ public class StylesOption extends TGSettingsOption {
 		showLabel(mainSection, TuxGuitar.getProperty("settings.config.styles.color.lines") + ":", false, 11, 1);
 		this.linesColorButton = this.createColorButton(mainSection, TuxGuitar.getProperty("choose"), 11, 2);
 
+		//=================================================== FRETBOARD STYLES ===================================================//
+		showLabel(getPanel(), TuxGuitar.getProperty("settings.config.styles.fretboard"), true, 3, 1);
+
+		UIPanel fretboardSection = uiFactory.createPanel(getPanel(), false);
+		fretboardSection.setLayout(new UITableLayout());
+		this.indent(fretboardSection, 4, 1);
+
+		showLabel(fretboardSection, TuxGuitar.getProperty("settings.config.styles.color.fretboard-note") + ":", false, 1, 1);
+		this.fretboardNoteColorButton = this.createColorButton(fretboardSection, TuxGuitar.getProperty("choose"), 1, 2);
+
+		showLabel(fretboardSection, TuxGuitar.getProperty("settings.config.styles.color.fretboard-fret") + ":", false, 2, 1);
+		this.fretboardFretColorButton = this.createColorButton(fretboardSection, TuxGuitar.getProperty("choose"), 2, 2);
+
+		showLabel(fretboardSection, TuxGuitar.getProperty("settings.config.styles.color.fretboard-background") + ":", false, 3, 1);
+		this.fretboardBackgroundColorButton = this.createColorButton(fretboardSection, TuxGuitar.getProperty("choose"), 3, 2);
+
+		showLabel(fretboardSection, TuxGuitar.getProperty("settings.config.styles.fretboard-image") + ":", false, 4, 1);
+		this.createFretboardImageRow(fretboardSection, 4, 2);
+
 		//=================================================== PRINTER STYLES ===================================================//
-		showLabel(getPanel(), TuxGuitar.getProperty("settings.config.styles.printer"), true, 3, 1);
+		showLabel(getPanel(), TuxGuitar.getProperty("settings.config.styles.printer"), true, 5, 1);
 
 		UIPanel printerSection = uiFactory.createPanel(getPanel(), false);
 		printerSection.setLayout(new UITableLayout());
-		this.indent(printerSection, 4, 1);
+		this.indent(printerSection, 6, 1);
 
 		showLabel(printerSection, TuxGuitar.getProperty("settings.config.styles.font.default") + ":", false, 1, 1);
 		this.printerDefaultFontButton = this.createFontButton(printerSection, this.printerDefaultFontData, 1, 2);
@@ -148,6 +181,73 @@ public class StylesOption extends TGSettingsOption {
 		uiLayout.set(button.getControl(), row, col, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, true, true, 1, 1, BUTTON_WIDTH, null, null);
 
 		return button;
+	}
+
+	private void createFretboardImageRow(UILayoutContainer parent, int row, int col) {
+		UIFactory uiFactory = this.getUIFactory();
+
+		UIPanel imagePanel = uiFactory.createPanel(parent, false);
+		imagePanel.setLayout(new UITableLayout(0f));
+
+		UITableLayout parentLayout = (UITableLayout) parent.getLayout();
+		parentLayout.set(imagePanel, row, col, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, true, true, 1, 1, BUTTON_WIDTH, null, null);
+
+		UITableLayout imageLayout = (UITableLayout) imagePanel.getLayout();
+
+		this.fretboardImageButton = uiFactory.createButton(imagePanel);
+		this.fretboardImageButton.setText(TuxGuitar.getProperty("settings.config.styles.fretboard-image.choose"));
+		imageLayout.set(this.fretboardImageButton, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, false);
+		this.fretboardImageButton.addSelectionListener(new UISelectionListener() {
+			public void onSelect(UISelectionEvent event) {
+				if( StylesOption.this.initialized ) {
+					StylesOption.this.chooseFretboardImage();
+				}
+			}
+		});
+
+		this.fretboardImageClearButton = uiFactory.createButton(imagePanel);
+		this.fretboardImageClearButton.setText(TuxGuitar.getProperty("settings.config.styles.fretboard-image.clear"));
+		imageLayout.set(this.fretboardImageClearButton, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, false, false);
+		this.fretboardImageClearButton.addSelectionListener(new UISelectionListener() {
+			public void onSelect(UISelectionEvent event) {
+				StylesOption.this.fretboardBackgroundImagePath = "";
+				StylesOption.this.updateFretboardImageButton();
+			}
+		});
+	}
+
+	private void chooseFretboardImage() {
+		UIFileChooser chooser = this.getUIFactory().createOpenFileChooser(this.getWindow());
+		chooser.setText(TuxGuitar.getProperty("settings.config.styles.fretboard-image"));
+		chooser.setSupportedFormats(Arrays.asList(
+			new UIFileChooserFormat(TuxGuitar.getProperty("settings.config.styles.fretboard-image.formats"), Arrays.asList("png", "jpg", "jpeg")),
+			new UIFileChooserFormat(TuxGuitar.getProperty("file.all-files"), Arrays.asList("*"))));
+
+		if( this.fretboardBackgroundImagePath != null && this.fretboardBackgroundImagePath.length() > 0 ) {
+			File file = new File(this.fretboardBackgroundImagePath);
+			if( file.getParentFile() != null ) {
+				chooser.setDefaultPath(file.getParentFile());
+			}
+		}
+
+		chooser.choose(new UIFileChooserHandler() {
+			public void onSelectFile(File file) {
+				if( file != null ) {
+					StylesOption.this.fretboardBackgroundImagePath = file.getAbsolutePath();
+					StylesOption.this.updateFretboardImageButton();
+				}
+			}
+		});
+	}
+
+	private void updateFretboardImageButton() {
+		String path = this.fretboardBackgroundImagePath;
+		String name = "";
+		if( path != null && path.trim().length() > 0 ) {
+			name = new File(path).getName();
+		}
+		this.fretboardImageButton.setText(name.length() > 0 ? name : TuxGuitar.getProperty("settings.config.styles.fretboard-image.choose"));
+		this.fretboardImageButton.setToolTipText(path);
 	}
 
 	public UIButton createFontButton(UILayoutContainer parent, UIFontModel fontModel, int row, int col) {
@@ -229,6 +329,10 @@ public class StylesOption extends TGSettingsOption {
 				final UIColorModel playMeasureRGB  = getConfig().getColorModelConfigValue(TGConfigKeys.COLOR_BACKGROUND_PLAYING);
 				final UIColorModel selectionRGB  = getConfig().getColorModelConfigValue(TGConfigKeys.COLOR_SELECTION);
 				final UIColorModel linesRGB  = getConfig().getColorModelConfigValue(TGConfigKeys.COLOR_LINE);
+				final UIColorModel fretboardNoteRGB = getConfig().getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_NOTE);
+				final UIColorModel fretboardFretRGB = getConfig().getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_FRET);
+				final UIColorModel fretboardBackgroundRGB = getConfig().getColorModelConfigValue(TGConfigKeys.FRETBOARD_COLOR_BACKGROUND);
+				final String fretboardImagePath = getConfig().getStringValue(TGConfigKeys.FRETBOARD_BACKGROUND_IMAGE, "");
 				TGSynchronizer.getInstance(getViewContext().getContext()).executeLater(new Runnable() {
 					public void run() {
 						if(!isDisposed()){
@@ -247,6 +351,11 @@ public class StylesOption extends TGSettingsOption {
 							StylesOption.this.playMeasureColorButton.loadColor(playMeasureRGB);
 							StylesOption.this.selectionColorButton.loadColor(selectionRGB);
 							StylesOption.this.linesColorButton.loadColor(linesRGB);
+							StylesOption.this.fretboardNoteColorButton.loadColor(fretboardNoteRGB);
+							StylesOption.this.fretboardFretColorButton.loadColor(fretboardFretRGB);
+							StylesOption.this.fretboardBackgroundColorButton.loadColor(fretboardBackgroundRGB);
+							StylesOption.this.fretboardBackgroundImagePath = (fretboardImagePath != null ? fretboardImagePath : "");
+							StylesOption.this.updateFretboardImageButton();
 							StylesOption.this.initialized = true;
 							StylesOption.this.pack();
 						}
@@ -273,6 +382,10 @@ public class StylesOption extends TGSettingsOption {
 			getConfig().setValue(TGConfigKeys.COLOR_BACKGROUND_PLAYING,this.playMeasureColorButton.getValue());
 			getConfig().setValue(TGConfigKeys.COLOR_SELECTION,this.selectionColorButton.getValue());
 			getConfig().setValue(TGConfigKeys.COLOR_LINE,this.linesColorButton.getValue());
+			getConfig().setValue(TGConfigKeys.FRETBOARD_COLOR_NOTE,this.fretboardNoteColorButton.getValue());
+			getConfig().setValue(TGConfigKeys.FRETBOARD_COLOR_FRET,this.fretboardFretColorButton.getValue());
+			getConfig().setValue(TGConfigKeys.FRETBOARD_COLOR_BACKGROUND,this.fretboardBackgroundColorButton.getValue());
+			getConfig().setValue(TGConfigKeys.FRETBOARD_BACKGROUND_IMAGE, (this.fretboardBackgroundImagePath != null ? this.fretboardBackgroundImagePath : ""));
 		}
 	}
 
@@ -293,6 +406,10 @@ public class StylesOption extends TGSettingsOption {
 			getConfig().setValue(TGConfigKeys.COLOR_BACKGROUND_PLAYING, getDefaults().getValue(TGConfigKeys.COLOR_BACKGROUND_PLAYING));
 			getConfig().setValue(TGConfigKeys.COLOR_SELECTION, getDefaults().getValue(TGConfigKeys.COLOR_SELECTION));
 			getConfig().setValue(TGConfigKeys.COLOR_LINE, getDefaults().getValue(TGConfigKeys.COLOR_LINE));
+			getConfig().setValue(TGConfigKeys.FRETBOARD_COLOR_NOTE, getDefaults().getValue(TGConfigKeys.FRETBOARD_COLOR_NOTE));
+			getConfig().setValue(TGConfigKeys.FRETBOARD_COLOR_FRET, getDefaults().getValue(TGConfigKeys.FRETBOARD_COLOR_FRET));
+			getConfig().setValue(TGConfigKeys.FRETBOARD_COLOR_BACKGROUND, getDefaults().getValue(TGConfigKeys.FRETBOARD_COLOR_BACKGROUND));
+			getConfig().setValue(TGConfigKeys.FRETBOARD_BACKGROUND_IMAGE, getDefaults().getValue(TGConfigKeys.FRETBOARD_BACKGROUND_IMAGE));
 		}
 	}
 
