@@ -36,11 +36,7 @@ jobs:
           # plain files holding the target path. Replacing them with the real content
           # keeps the bundle identical to a Linux checkout. On Linux the links are
           # resolved by git itself and this step does nothing.
-          links="android/TuxGuitar-android/assets/demo-songs
-          android/TuxGuitar-android-resources/resources/lang
-          android/TuxGuitar-android-resources/resources/templates
-          android/TuxGuitar-android-resources/resources/tunings
-          common/resources/demo-songs/tuxguitar.tg
+          links="common/resources/demo-songs/tuxguitar.tg
           desktop/TuxGuitar/dist/about_authors.dist
           desktop/TuxGuitar/dist/about_license.dist
           docs/AUTHORS
