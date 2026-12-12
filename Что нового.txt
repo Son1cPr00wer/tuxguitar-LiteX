@@ -30,6 +30,7 @@
 
 ---
 
-Сборка: Windows x86_64, SWT, portable (без установщика).
-Распакуйте архив и запустите `tuxguitar.exe` (нужна Java 17+ в `PATH`
-или в подпапке `jre`).
+Сборка: Windows x86_64, SWT — portable-архив и установщик.
+Портативная версия: распакуйте архив и запустите `tuxguitar.exe`
+(нужна Java 17+ в `PATH` или в подпапке `jre`).
+Установщик: запустите `tuxguitar-LiteX-0.0.4b-windows-x86_64-setup.exe`.
