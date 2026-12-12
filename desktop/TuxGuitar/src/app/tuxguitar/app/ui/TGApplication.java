@@ -16,7 +16,7 @@ import app.tuxguitar.util.singleton.TGSingletonUtil;
 public class TGApplication {
 
 	public static final String NAME = "TuxGuitar LiteX";
-	public static final String VERSION = "0.0.3d";
+	public static final String VERSION = "0.0.4b";
 
 	private TGContext context;
 	private UIApplication application;

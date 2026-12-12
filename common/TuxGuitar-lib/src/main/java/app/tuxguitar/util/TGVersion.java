@@ -2,7 +2,7 @@ package app.tuxguitar.util;
 
 public class TGVersion implements Comparable<TGVersion> {
 
-	public static final TGVersion CURRENT = new TGVersion(0,0,3,"d");
+	public static final TGVersion CURRENT = new TGVersion(0,0,4,"b");
 
 	private int major;
 	private int minor;
